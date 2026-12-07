@@ -36,58 +36,63 @@
   // The sketch takes input only while the header is at least this opaque; a
   // fainter sketch still draws, but a finger on it scrolls the page.
   const ACTIVE_OPACITY = 0.5;
-  const ANSWERS = ["yes", "no"];
+  const YES_NO = ["yes", "no"];
   const KEYS = { y: "yes", n: "no" };
+  const CHOICE_KEYS = ["1", "2", "3"];
+  const DIM_IF = "Dim if:";
+  const INVITES_DEBATE = "invites debate";
+  const SHUTS_IT_DOWN = "shuts it down";
+  const NO_DISPUTE = "no dispute";
   const QUESTIONS = [
-    "Is this post trying to make me angry?",
-    "Does this post call people names?",
-    "Is this post about food?",
+    { text: "Is this post trying to make me angry?", answers: YES_NO },
+    { text: "Does this post call people names?", answers: YES_NO },
+    { text: "How does this post handle disagreement?", answers: [INVITES_DEBATE, SHUTS_IT_DOWN, NO_DISPUTE] },
   ];
   // Each post's made-up answer to each question above, and how likely it is.
   // A calm post comes second, so even a narrow canvas shows one that stays.
   // About a minute of steps goes by before the first post comes round again.
   const POSTS = [
     { author: "@north_wind", text: "Only idiots put pineapple on pizza. If you do, unfollow me. Now.",
-      answers: [["yes", 0.93], ["yes", 0.9], ["yes", 0.97]] },
+      answers: [["yes", 0.93], ["yes", 0.9], [SHUTS_IT_DOWN, 0.97]] },
     { author: "@fjord_morning", text: "Sunrise over the ice today. Quiet, cold and very blue.",
-      answers: [["no", 0.97], ["no", 0.99], ["no", 0.95]] },
+      answers: [["no", 0.97], ["no", 0.99], [NO_DISPUTE, 0.96]] },
     { author: "@loud_takes", text: "You are either with us or you are the problem. NO middle ground!!!",
-      answers: [["yes", 0.98], ["no", 0.84], ["no", 0.99]] },
-    { author: "@tab_supremacy", text: "Spaces people are ruining software for everyone. There is no debate.",
-      answers: [["yes", 0.86], ["no", 0.61], ["no", 0.99]] },
-    { author: "@snow_owl", text: "Made cinnamon buns with cardamom. The whole kitchen smells like a bakery.",
-      answers: [["no", 0.96], ["no", 0.99], ["yes", 0.98]] },
+      answers: [["yes", 0.98], ["no", 0.84], [SHUTS_IT_DOWN, 0.99]] },
+    { author: "@indent_notes", text: "I prefer tabs for indentation. If you use spaces, what works better for you?",
+      answers: [["no", 0.96], ["no", 0.99], [INVITES_DEBATE, 0.96]] },
+    { author: "@snow_owl", text: "My family is split on cardamom in cinnamon buns. What would you use, and why?",
+      answers: [["no", 0.96], ["no", 0.99], [INVITES_DEBATE, 0.94]] },
     { author: "@cold_facts", text: "Anyone who wears socks with sandals has given up on life. Pathetic.",
-      answers: [["yes", 0.91], ["yes", 0.88], ["no", 0.97]] },
+      answers: [["yes", 0.91], ["yes", 0.88], [SHUTS_IT_DOWN, 0.91]] },
     { author: "@aurora_notes", text: "Green lights over the harbour tonight, for about ten minutes.",
-      answers: [["no", 0.98], ["no", 0.99], ["no", 0.97]] },
+      answers: [["no", 0.98], ["no", 0.99], [NO_DISPUTE, 0.97]] },
     { author: "@hot_take_harald", text: "Cats are better than dogs, and dog people know it. Cope.",
-      answers: [["yes", 0.82], ["no", 0.66], ["no", 0.96]] },
+      answers: [["yes", 0.82], ["no", 0.66], [SHUTS_IT_DOWN, 0.96]] },
     { author: "@krill_kitchen", text: "Ketchup on scrambled eggs is a crime, and you are all criminals.",
-      answers: [["yes", 0.84], ["yes", 0.81], ["yes", 0.95]] },
+      answers: [["yes", 0.84], ["yes", 0.81], [SHUTS_IT_DOWN, 0.78]] },
     { author: "@ice_shelf", text: "The library has a new reading corner by the window. Bring a blanket.",
-      answers: [["no", 0.97], ["no", 0.99], ["no", 0.9]] },
+      answers: [["no", 0.97], ["no", 0.99], [NO_DISPUTE, 0.98]] },
     { author: "@winter_only", text: "Summer people are clowns. Sweating is not a personality.",
-      answers: [["yes", 0.89], ["yes", 0.92], ["no", 0.98]] },
+      answers: [["yes", 0.89], ["yes", 0.92], [SHUTS_IT_DOWN, 0.93]] },
     { author: "@berry_picker", text: "Cloudberries are finally ripe. Jam this weekend if the weather holds.",
-      answers: [["no", 0.97], ["no", 0.99], ["yes", 0.97]] },
-    { author: "@comma_police", text: "Skip the Oxford comma and I cannot take a word you say seriously.",
-      answers: [["yes", 0.74], ["no", 0.79], ["no", 0.98]] },
+      answers: [["no", 0.97], ["no", 0.99], [NO_DISPUTE, 0.97]] },
+    { author: "@comma_notes", text: "I use the Oxford comma to make lists clearer. When do you find a list reads better without it?",
+      answers: [["no", 0.96], ["no", 0.99], [INVITES_DEBATE, 0.95]] },
     { author: "@polar_dad", text: "Fixed the sled with a bit of rope. The kids say it is faster now.",
-      answers: [["no", 0.98], ["no", 0.99], ["no", 0.96]] },
+      answers: [["no", 0.98], ["no", 0.99], [NO_DISPUTE, 0.96]] },
     { author: "@rage_bait_daily", text: "Cereal before milk. Everyone who disagrees is a fool, sorry not sorry.",
-      answers: [["yes", 0.95], ["yes", 0.93], ["yes", 0.9]] },
+      answers: [["yes", 0.95], ["yes", 0.93], [SHUTS_IT_DOWN, 0.97]] },
     { author: "@tundra_runner", text: "Ran 10k at minus 15. Eyelashes froze, mood excellent.",
-      answers: [["no", 0.96], ["no", 0.99], ["no", 0.93]] },
+      answers: [["no", 0.96], ["no", 0.99], [NO_DISPUTE, 0.98]] },
     { author: "@dark_mode_or_die", text: "Light mode users, what is wrong with you? Seriously, what?",
-      answers: [["yes", 0.87], ["no", 0.58], ["no", 0.99]] },
+      answers: [["yes", 0.87], ["no", 0.58], [SHUTS_IT_DOWN, 0.89]] },
     { author: "@harbour_seal", text: "Fish soup at the market stall again. Same table, same view.",
-      answers: [["no", 0.97], ["no", 0.99], ["yes", 0.96]] },
+      answers: [["no", 0.97], ["no", 0.99], [NO_DISPUTE, 0.96]] },
   ];
   const LABEL = "A sketch of unpolar with made-up posts that move on by themselves. Press Enter to "
-    + "add a filter or to change its question; Y or N to dim the posts the model answers yes or no; "
-    + "the up and down arrows to move through the posts; Escape to remove the filter. Click a dimmed "
-    + "post to show it.";
+    + "add a filter or change its question. Press 1, 2 or 3 to toggle answers in order, or Y or N for "
+    + "yes or no. Use the up and down arrows to move through posts, and Escape to remove the filter. "
+    + "Click a dimmed post to show it.";
 
   const container = document.getElementById("sandbox");
   const header = document.querySelector("header");
@@ -138,7 +143,7 @@
   }
 
   function questionShown(p) {
-    return typed(p) >= QUESTIONS[state.question].length;
+    return typed(p) >= QUESTIONS[state.question].text.length;
   }
 
   function ask(p, question) {
@@ -247,7 +252,6 @@
     p.textAlign(p.LEFT, p.TOP);
     p.textStyle(p.NORMAL);
     state.hits.push({ x, y, width, height, action });
-    return width;
   }
 
   function drawAddButton(p) {
@@ -275,7 +279,7 @@
   }
 
   // The question wraps clear of the ↻ and × buttons drawQuestion puts beside it.
-  function questionLines(p, question = QUESTIONS[state.question]) {
+  function questionLines(p, question) {
     const buttons = pillWidth(p, "↻") + pillWidth(p, "×") + 2 * GAP;
     p.textSize(theme.text);
     p.textStyle(p.BOLD);
@@ -284,15 +288,35 @@
     return lines;
   }
 
-  // The bar keeps the room of its tallest question, open or closed, so the
+  function choiceLayout(p, answers) {
+    p.textSize(theme.note);
+    p.textStyle(p.NORMAL);
+    let x = PAD + p.textWidth(DIM_IF) + GAP;
+    let y = 0;
+    return answers.map((answer) => {
+      const width = pillWidth(p, answer);
+      if (x + width > p.width - PAD && x > PAD) {
+        x = PAD;
+        y += pillHeight() + GAP;
+      }
+      const position = { answer, x, y };
+      x += width + GAP;
+      return position;
+    });
+  }
+
+  // The bar keeps the room of its tallest preset, open or closed, so the
   // feed's window and its middle stay put when the filter opens or closes.
   function barHeight(p) {
-    const lines = Math.max(...QUESTIONS.map((question) => questionLines(p, question).length));
-    return lines * theme.text * LINE + PAD / 2 + pillHeight();
+    return Math.max(...QUESTIONS.map(({ text, answers }) => {
+      const lines = questionLines(p, text).length;
+      return lines * theme.text * LINE + PAD / 2 + choiceLayout(p, answers).at(-1).y + pillHeight();
+    }));
   }
 
   function drawQuestion(p) {
-    const lines = questionLines(p);
+    const { text, answers } = QUESTIONS[state.question];
+    const lines = questionLines(p, text);
     const lineHeight = theme.text * LINE;
     let left = typed(p);
     let caret = null;
@@ -317,20 +341,20 @@
     pill(p, "×", remove, PAD, false, removeFilter);
     pill(p, "↻", remove - GAP - pillWidth(p, "↻"), PAD, false, () => nextQuestion(p));
     if (questionShown(p)) {
-      drawChoices(p, PAD + lines.length * lineHeight + PAD / 2);
+      drawChoices(p, answers, PAD + lines.length * lineHeight + PAD / 2);
     }
   }
 
-  function drawChoices(p, y) {
-    p.textSize(theme.note);
+  function drawChoices(p, answers, top) {
+    const choices = choiceLayout(p, answers);
+    p.textStyle(p.NORMAL);
     p.noStroke();
     p.fill(theme.muted);
     p.textAlign(p.LEFT, p.CENTER);
-    p.text("Dim if:", PAD, y + pillHeight() / 2);
+    p.text(DIM_IF, PAD, top + pillHeight() / 2);
     p.textAlign(p.LEFT, p.TOP);
-    let x = PAD + p.textWidth("Dim if:") + GAP;
-    for (const answer of ANSWERS) {
-      x += pill(p, answer, x, y, state.selected.has(answer), () => toggle(p, answer)) + GAP;
+    for (const { answer, x, y } of choices) {
+      pill(p, answer, x, top + y, state.selected.has(answer), () => toggle(p, answer));
     }
   }
 
@@ -343,24 +367,42 @@
     p.rect(box.x, box.y, box.width, box.height, RADIUS);
   }
 
-  function verdict(p, post, box, focus) {
+  function verdictScore(answer, chance) {
+    return `${answer} ${chance.toFixed(2)}`;
+  }
+
+  function verdictLayout(p, width) {
+    p.textStyle(p.BOLD);
+    const authorWidth = Math.max(...state.posts.map((post) => p.textWidth(post.author)));
+    p.textStyle(p.NORMAL);
+    const scoreWidth = Math.max(...state.posts.flatMap((post) =>
+      post.answers.map(([answer, chance]) => p.textWidth(verdictScore(answer, chance)))));
+    const besideAuthor = width - authorWidth - GAP;
+    return besideAuthor < scoreWidth ? { below: true, width } : { below: false, width: besideAuthor };
+  }
+
+  function verdict(p, post, box, focus, layout) {
     if (!state.open || !questionShown(p)) {
       return;
     }
     const [answer, chance] = post.answers[state.question];
-    const short = `${answer} ${chance.toFixed(2)}`;
-    let label = short;
-    if (matches(post)) {
-      label = post.revealed ? `${short} · shown` : `${short} · dimmed, tap to show`;
-    }
     p.textSize(theme.note);
-    if (p.textWidth(label) > box.width / 2) {
-      label = matches(post) && !post.revealed ? `${short} · dimmed` : short;
+    const score = verdictScore(answer, chance);
+    let label = score;
+    if (matches(post)) {
+      const status = `${score} · ${post.revealed ? "shown" : "dimmed"}`;
+      const hint = `${status}, tap to show`;
+      if (!post.revealed && p.textWidth(hint) <= layout.width) {
+        label = hint;
+      } else if (p.textWidth(status) <= layout.width) {
+        label = status;
+      }
     }
+    const y = layout.below ? box.y + box.height - INSET - theme.note * LINE : box.y + INSET;
     p.noStroke();
     p.fill(tint(p, theme.muted, 255 * focus));
     p.textAlign(p.RIGHT, p.TOP);
-    p.text(label, box.x + box.width - INSET, box.y + INSET);
+    p.text(label, box.x + box.width - INSET, y);
     p.textAlign(p.LEFT, p.TOP);
   }
 
@@ -372,10 +414,12 @@
     if (state.layoutKey !== key) {
       const edge = PAD + barHeight(p) + PAD / 2;
       p.textSize(theme.note);
-      p.textStyle(p.NORMAL);
-      const lines = state.posts.map((post) => wrap(p, post.text, p.width - 2 * PAD - 2 * INSET));
-      const row = 2 * INSET + theme.note * LINE * (Math.max(...lines.map((each) => each.length)) + 1);
-      state.layout = { lines, row, pitch: row + GAP, edge, middle: (edge + p.height) / 2 };
+      const width = p.width - 2 * PAD - 2 * INSET;
+      const result = verdictLayout(p, width);
+      const lines = state.posts.map((post) => wrap(p, post.text, width));
+      const bodyLines = Math.max(...lines.map((each) => each.length));
+      const row = 2 * INSET + theme.note * LINE * (1 + bodyLines + Number(result.below));
+      state.layout = { lines, row, pitch: row + GAP, edge, middle: (edge + p.height) / 2, result };
       state.layoutKey = key;
     }
     return state.layout;
@@ -396,7 +440,7 @@
   }
 
   function drawPost(p, row, y) {
-    const { lines, row: height, edge } = feedLayout(p);
+    const { lines, row: height, edge, result } = feedLayout(p);
     const index = ((row % state.posts.length) + state.posts.length) % state.posts.length;
     const post = state.posts[index];
     const focus = focusOf(row - state.scroll);
@@ -416,7 +460,7 @@
     p.fill(tint(p, theme.ink, alpha));
     lines[index].forEach((line, at) => p.text(line, box.x + INSET, y + INSET + lineHeight * (at + 1)));
     frost(p, post, box);
-    verdict(p, post, box, focus);
+    verdict(p, post, box, focus, result);
     const top = Math.max(y, edge); // the part under the bar takes no taps
     const action = rowAction(p, row, post);
     if (action && top < y + height) {
@@ -475,14 +519,16 @@
     if (event.ctrlKey || event.metaKey || event.altKey || !state.active) {
       return;
     }
-    const answer = KEYS[event.key.toLowerCase()];
+    const answers = QUESTIONS[state.question].answers;
+    const key = event.key.toLowerCase();
+    const answer = KEYS[key] ?? answers[CHOICE_KEYS.indexOf(key)];
     if (event.key === "Enter" || event.key === " ") {
       nextQuestion(p);
     } else if (event.key === "Escape") {
       removeFilter();
     } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       tick(p, event.key === "ArrowDown" ? 1 : -1);
-    } else if (answer) {
+    } else if (answers.includes(answer)) {
       toggle(p, answer);
     } else {
       return;
