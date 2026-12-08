@@ -192,6 +192,10 @@ h1 {
   color: var(--color-muted);
 }
 
+.sandbox + .note {
+  margin-top: 0;
+}
+
 .lead,
 .status {
   margin-top: 1.25rem;
