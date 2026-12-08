@@ -23,7 +23,8 @@
   const LINE = 1.4; // line height, as a multiple of the text size
   const PILL = 2.2; // button height, as a multiple of the note size
   const VISIBLE_POSTS = 3;
-  const EDGE_FADE_ROWS = 1; // at least one additional row fades at each end
+  const OVERSCAN_ROWS = 1;
+  const EDGE_TRIM_ROWS = 0.5; // crop half a card at each end without moving the axis
   const FADE_STOPS = 32;
   const CONTROL_HALO = 4; // paper behind control glyphs over the fading feed
   const FADED_TEXT = 0.75; // share of a dimmed post's text that fades
@@ -473,14 +474,15 @@
       const axis = (edge + Math.ceil(Math.max(state.minimumHeight, edge + row + 2 * GAP))) / 2;
       const half = (VISIBLE_POSTS * row + (VISIBLE_POSTS - 1) * GAP) / 2;
       const panel = state.open ? controlHeight(p) : 0;
-      const bleed = Math.max(0, half + EDGE_FADE_ROWS * pitch - axis,
+      const bleed = Math.max(0, half + OVERSCAN_ROWS * pitch - axis,
         state.open ? panel + GAP + PAD - (axis - half) : 0);
       const middle = axis + bleed;
       const clearTop = middle - half;
       const clearBottom = middle + half;
+      const fadeTop = EDGE_TRIM_ROWS * row;
       const controlsTop = state.open ? Math.min(PAD + bleed, clearTop - GAP - panel) : PAD + bleed;
       state.layout = { lines, row, pitch, middle, result, bleed, clearTop, clearBottom,
-        controlsTop, height: 2 * middle };
+        controlsTop, fadeTop, height: 2 * middle - fadeTop };
       state.layoutKey = key;
     }
     return state.layout;
@@ -537,15 +539,16 @@
 
   // This window mask leaves all three central cards untouched by edge decoration.
   function fadeEdges(p) {
-    const { clearTop, clearBottom, height } = feedLayout(p);
+    const { clearTop, clearBottom, fadeTop, height } = feedLayout(p);
     const context = p.drawingContext;
-    const mask = context.createLinearGradient(0, 0, 0, height);
+    const mask = context.createLinearGradient(0, fadeTop, 0, height);
+    const span = height - fadeTop;
     for (let step = 0; step <= FADE_STOPS; step += 1) {
       const t = step / FADE_STOPS;
       const alpha = (t * t * (3 - 2 * t)) ** 2;
       const color = tint(p, theme.paper, 255 * alpha).toString();
-      mask.addColorStop(t * clearTop / height, color);
-      mask.addColorStop(1 - t * (height - clearBottom) / height, color);
+      mask.addColorStop(t * (clearTop - fadeTop) / span, color);
+      mask.addColorStop(1 - t * (height - clearBottom) / span, color);
     }
     context.save();
     context.globalCompositeOperation = "destination-in";

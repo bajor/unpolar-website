@@ -8,6 +8,7 @@ const SHIPPED_AXIS = {
   "mobile-webkit": 422.18125,
   "small-webkit-dark": 441.78125,
 };
+const EXPANDED_HEIGHT = { chromium: 471, "mobile-webkit": 544, "small-webkit-dark": 740 };
 
 async function geometry(page, author = "@north_wind") {
   const box = await page.locator("#sandbox canvas").boundingBox();
@@ -59,9 +60,11 @@ async function observeMask(page) {
 
 test.beforeEach(async ({ page }) => open(page));
 
-test("given a larger viewing area, opening every question and resetting keeps the shipped middle axis", async ({ page }, testInfo) => {
+test("given half-card trims at both ends, opening every question and resetting keeps the shipped middle axis", async ({ page }, testInfo) => {
   const before = await geometry(page);
   expect(before.axis).toBeCloseTo(SHIPPED_AXIS[testInfo.project.name], 1);
+  expect(Math.abs(EXPANDED_HEIGHT[testInfo.project.name] - before.box.height - before.row / 2),
+    "The lower edge moves up by half a card, exposing more of the App Store section").toBeLessThan(1);
   for (let question = 0; question < 3; question += 1) {
     await configure(page, question, 1);
     const current = await geometry(page);
@@ -82,19 +85,23 @@ test("given three complete central posts, only the outer rows receive a long sym
     const { box, pitch, row, middle } = await geometry(page);
     const top = middle - pitch - row / 2;
     const bottom = middle + pitch + row / 2;
+    const trim = row / 2;
+    const fadeLength = top - trim;
     const samples = await observeMask(page);
     const clear = samples.filter(({ y }) => y >= top && y <= bottom);
     expect(clear.length).toBeGreaterThan(row * 2);
     expect(Math.min(...clear.map(({ alpha }) => alpha)), "All three complete cards retain their original pixels").toBe(1);
-    expect(top, "At least one more row fades above the three clear cards").toBeGreaterThanOrEqual(pitch - 1);
-    expect(box.height - bottom).toBeGreaterThanOrEqual(pitch - 1);
+    expect(Math.max(...samples.filter(({ y }) => y < trim - 1).map(({ alpha }) => alpha)),
+      "Half a card is cropped from the upper edge before controls are drawn").toBe(0);
+    expect(fadeLength, "A soft fade remains beyond the three clear cards").toBeGreaterThanOrEqual(pitch / 2 - 1);
+    expect(box.height - bottom).toBeGreaterThanOrEqual(pitch / 2 - 1);
     const solid = samples.filter(({ source }) => source >= 30);
     const nearest = (y) => solid.reduce((best, sample) =>
       Math.abs(sample.y - y) < Math.abs(best.y - y) ? sample : best);
-    expect(nearest(top / 2).alpha, "Posts remain faintly visible midway through the fade").toBeGreaterThan(0.1);
-    expect(nearest(top / 2).alpha).toBeLessThan(0.4);
-    expect(nearest(top / 4).alpha).toBeLessThan(0.1);
-    expect(nearest(3 * top / 4).alpha).toBeGreaterThan(0.6);
+    expect(nearest(trim + fadeLength / 2).alpha, "Posts remain faintly visible midway through the fade").toBeGreaterThan(0.1);
+    expect(nearest(trim + fadeLength / 2).alpha).toBeLessThan(0.4);
+    expect(nearest(trim + fadeLength / 4).alpha).toBeLessThan(0.1);
+    expect(nearest(trim + 3 * fadeLength / 4).alpha).toBeGreaterThan(0.6);
     for (let index = 1; index < solid.length; index += 1) {
       const current = solid[index];
       const previous = solid[index - 1];

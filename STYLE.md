@@ -87,8 +87,10 @@ The 18 posts form a flat picker, as the time picker on iOS without the drum:
 rows of one height, as tall as the longest post, move a tick at a time and
 always stop with one post in the middle of the feed's window. Three complete
 central cards have no positional fade. Outside them, additional rows fade
-over at least one row at each end, with smooth, symmetric tails instead of a
-solid cover under the controls. This decoration does not change filtering
+over at least half a row at each end, with smooth, symmetric tails instead of a
+solid cover under the controls. Half a card is cropped from each end of the
+expanded window, bringing the App Store section closer without moving the
+middle or the controls. This decoration does not change filtering
 opacity or status. The middle keeps its shipped page position as the window
 extends above and below it. On narrow screens the open editor uses the
 headline's space while keeping the headline's layout height, so the middle

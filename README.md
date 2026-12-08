@@ -75,8 +75,10 @@ The highest-answer label is not the dim total. Every question keeps a dim
 and a non-dim answer. A real filter edit clears manual reveal; navigation
 and viewport changes preserve it. Filtering opacity and status do not depend
 on carousel position or movement. Three whole central cards stay outside the
-decorative edge fades. Additional rows disappear gradually over at least one
-row above and below them, symmetrically around the shipped middle axis.
+decorative edge fades. The expanded window is cropped by half a card at each
+end, leaving a soft fade over at least half a row above and below the three
+cards, symmetrically around the shipped middle axis. Controls stay in place;
+the shorter bottom edge exposes more of the App Store section.
 
 The regression suite pins the reported berry, krill and comma cases, all
 10 valid category subsets across all three questions and all 18 posts,
