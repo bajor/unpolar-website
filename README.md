@@ -46,14 +46,44 @@ only `site/` is published.
 `scripts/check_site.py` and `scripts/check_style.py`. CI runs the same
 command on every pull request and before every deploy.
 
-Run `make hooks` once per clone: the pre-commit hook then runs `make check`
+`make browsers` installs the pinned Playwright Chromium and WebKit with
+their system dependencies. `make test` runs `make check` and the real-browser
+regressions. Both CI and the staged-tree hook run `make test`, so a canvas
+regression blocks publication, not just a static HTML or CSS error.
+`PLAYGROUND_URL=https://bajor.github.io/unpolar/ npm test` runs the same
+browser tests against the deployed site. The three profiles cover desktop
+Chromium, mobile WebKit at 390px, and dark mobile WebKit at 320px. This is
+WebKit mobile emulation, not a physical iPhone test.
+
+On an unprivileged host a `WEBKIT_EXECUTABLE_PATH` wrapper may start the
+same pinned WebKit with user-local runtime libraries; CI uses Playwright's
+standard browser installation. No browser or rendering test is skipped.
+
+Run `make hooks` once per clone: the pre-commit hook then runs `make test`
 on the staged files and stops a commit that breaks a rule. `make hooks` sets
 `core.hooksPath`, so Git no longer runs hooks in `.git/hooks`; if Entire
 capture is enabled here later, call its hooks from `.githooks/`.
 
+## Playground filtering regression
+
+The demo holds complete, made-up answer distributions (integer percentages
+adding to 100). It sums the selected answers for one question and dims only
+above the editable threshold, initially 80%, in 5-point steps from 5 to 95%.
+The highest-answer label is not the dim total. Every question keeps a dim
+and a non-dim answer. A real filter edit clears manual reveal; navigation
+and viewport changes preserve it. Only a filtered, unrevealed post fades:
+carousel position, movement and edge decoration cannot change its opacity.
+
+The regression suite pins the reported berry, krill and comma cases, all
+10 valid category subsets across all three questions and all 18 posts,
+and the 6 invalid empty/full subsets. It drives actual controls, observes
+native Canvas2D text/alpha and final glyph pixels, and checks status labels
+at the centre and during movement in both directions. It also checks the
+threshold boundary, stale reveal, automatic/wrapped navigation and reflow.
+
 ## Deploy
 
-A push to `main` runs `.github/workflows/deploy.yml`: it runs the check,
+A push to `main` runs `.github/workflows/deploy.yml`: it runs `make test`,
 uploads `site/` and publishes it to GitHub Pages.
 
 ## License

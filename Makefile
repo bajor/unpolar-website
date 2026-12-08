@@ -2,6 +2,16 @@
 ROOT ?= .
 VENV := $(CURDIR)/.venv
 PYTHON := $(VENV)/bin/python
+NPM_STAMP := $(ROOT)/node_modules/.installed
+
+test: check $(NPM_STAMP)
+	cd $(ROOT) && npm test
+
+$(NPM_STAMP): $(ROOT)/package.json $(ROOT)/package-lock.json
+	cd $(ROOT) && npm ci && cp package-lock.json node_modules/.installed
+
+browsers: $(NPM_STAMP)
+	cd $(ROOT) && npx playwright install --with-deps chromium webkit
 
 check: $(VENV)/installed
 	$(PYTHON) -m unittest discover --start-directory $(ROOT)/tests
@@ -17,4 +27,4 @@ $(VENV)/installed: $(ROOT)/requirements.txt
 hooks:
 	git config core.hooksPath .githooks
 
-.PHONY: check hooks
+.PHONY: test check hooks browsers

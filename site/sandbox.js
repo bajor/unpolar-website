@@ -1,8 +1,8 @@
 "use strict";
 
 // An impression of unpolar, not the app. You add a filter, a question in your
-// words, pick the answers that dim a post, and the made-up posts the pretend
-// model answers that way frost over; tap one to show it again. The feed is a
+// words, pick the answers whose summed probability dims a post, and set a
+// threshold. Matching posts frost over; tap one to show it again. The feed is a
 // flat picker, as the time picker on iOS without the drum: rows of one height
 // that move a tick at a time, by themselves or by a drag, the wheel or the
 // arrows, and always stop with one post in the middle; after the last
@@ -10,14 +10,14 @@
 // font and the sizes are the tokens of style.css, so the sketch keeps the house
 // style (STYLE.md).
 (() => {
-  const THRESHOLD = 0.8; // a post dims when its answer is at least this likely
+  const DEFAULT_THRESHOLD = 80; // integer percentages, as are the demo answers
+  const THRESHOLD_STEP = 5;
+  const MAX_THRESHOLD = 95;
   const TYPING_MS = 38; // per typed character of the question
   const EASE = 0.14; // share of the remaining way an animation moves each frame
   const FRAME_RATE = 30;
   const PAD = 12;
   const INSET = 12;
-  const FADE = 48; // the feed's lower edge fades out over this height
-  const FADE_STEPS = 12;
   const GAP = 8;
   const RADIUS = 12;
   const LINE = 1.4; // line height, as a multiple of the text size
@@ -28,8 +28,6 @@
   const SNAP_MS = 200; // once the wheel has stopped this long, the nearest row moves to the middle
   const FLING_MS = 250; // a released drag goes on as far as its speed takes it in this time
   const MAX_FLING = 4; // rows, at most
-  const ROW_FADE = 0.5; // how much fainter a row is for each row it is from the middle
-  const FAINTEST = 0.2;
   const HOLD_MS = 5000; // after the reader's own input it waits this long
   const DRAG_SLOP = 6; // a press that moves less than this, in px, is a tap
   const TRANSPARENT = "rgba(0, 0, 0, 0)"; // the colour browsers give background: none
@@ -40,59 +38,65 @@
   const KEYS = { y: "yes", n: "no" };
   const CHOICE_KEYS = ["1", "2", "3"];
   const DIM_IF = "Dim if:";
+  const FILTER_INFO = "Add the probabilities of the selected dim answers. Dim only when their sum "
+    + "is greater than the threshold, not equal. Keep at least one dim and one non-dim answer. "
+    + "Tap a dimmed post to reveal it until the filter changes. These are made-up predictions, not facts.";
   const INVITES_DEBATE = "invites debate";
   const SHUTS_IT_DOWN = "shuts it down";
   const NO_DISPUTE = "no dispute";
   const QUESTIONS = [
-    { text: "Is this post trying to make me angry?", answers: YES_NO },
-    { text: "Does this post call people names?", answers: YES_NO },
-    { text: "How does this post handle disagreement?", answers: [INVITES_DEBATE, SHUTS_IT_DOWN, NO_DISPUTE] },
+    { text: "Is this post trying to make me angry?", answers: YES_NO, dim: "yes" },
+    { text: "Does this post call people names?", answers: YES_NO, dim: "yes" },
+    { text: "How does this post handle disagreement?", answers: [INVITES_DEBATE, SHUTS_IT_DOWN, NO_DISPUTE],
+      dim: SHUTS_IT_DOWN },
   ];
-  // Each post's made-up answer to each question above, and how likely it is.
+  // Full made-up distributions in each question's answer order. Integer
+  // percentages sum to 100, so equality at the threshold is exact.
   // A calm post comes second, so even a narrow canvas shows one that stays.
   // About a minute of steps goes by before the first post comes round again.
   const POSTS = [
     { author: "@north_wind", text: "Only idiots put pineapple on pizza. If you do, unfollow me. Now.",
-      answers: [["yes", 0.93], ["yes", 0.9], [SHUTS_IT_DOWN, 0.97]] },
+      answers: [[93, 7], [90, 10], [1, 97, 2]] },
     { author: "@fjord_morning", text: "Sunrise over the ice today. Quiet, cold and very blue.",
-      answers: [["no", 0.97], ["no", 0.99], [NO_DISPUTE, 0.96]] },
+      answers: [[3, 97], [1, 99], [2, 2, 96]] },
     { author: "@loud_takes", text: "You are either with us or you are the problem. NO middle ground!!!",
-      answers: [["yes", 0.98], ["no", 0.84], [SHUTS_IT_DOWN, 0.99]] },
+      answers: [[98, 2], [16, 84], [1, 99, 0]] },
     { author: "@indent_notes", text: "I prefer tabs for indentation. If you use spaces, what works better for you?",
-      answers: [["no", 0.96], ["no", 0.99], [INVITES_DEBATE, 0.96]] },
+      answers: [[4, 96], [1, 99], [96, 1, 3]] },
     { author: "@snow_owl", text: "My family is split on cardamom in cinnamon buns. What would you use, and why?",
-      answers: [["no", 0.96], ["no", 0.99], [INVITES_DEBATE, 0.94]] },
+      answers: [[4, 96], [1, 99], [94, 2, 4]] },
     { author: "@cold_facts", text: "Anyone who wears socks with sandals has given up on life. Pathetic.",
-      answers: [["yes", 0.91], ["yes", 0.88], [SHUTS_IT_DOWN, 0.91]] },
+      answers: [[91, 9], [88, 12], [4, 91, 5]] },
     { author: "@aurora_notes", text: "Green lights over the harbour tonight, for about ten minutes.",
-      answers: [["no", 0.98], ["no", 0.99], [NO_DISPUTE, 0.97]] },
+      answers: [[2, 98], [1, 99], [2, 1, 97]] },
     { author: "@hot_take_harald", text: "Cats are better than dogs, and dog people know it. Cope.",
-      answers: [["yes", 0.82], ["no", 0.66], [SHUTS_IT_DOWN, 0.96]] },
+      answers: [[82, 18], [34, 66], [2, 96, 2]] },
     { author: "@krill_kitchen", text: "Ketchup on scrambled eggs is a crime, and you are all criminals.",
-      answers: [["yes", 0.84], ["yes", 0.81], [SHUTS_IT_DOWN, 0.78]] },
+      answers: [[84, 16], [81, 19], [12, 78, 10]] },
     { author: "@ice_shelf", text: "The library has a new reading corner by the window. Bring a blanket.",
-      answers: [["no", 0.97], ["no", 0.99], [NO_DISPUTE, 0.98]] },
+      answers: [[3, 97], [1, 99], [1, 1, 98]] },
     { author: "@winter_only", text: "Summer people are clowns. Sweating is not a personality.",
-      answers: [["yes", 0.89], ["yes", 0.92], [SHUTS_IT_DOWN, 0.93]] },
+      answers: [[89, 11], [92, 8], [3, 93, 4]] },
     { author: "@berry_picker", text: "Cloudberries are finally ripe. Jam this weekend if the weather holds.",
-      answers: [["no", 0.97], ["no", 0.99], [NO_DISPUTE, 0.97]] },
+      answers: [[3, 97], [1, 99], [2, 1, 97]] },
     { author: "@comma_notes", text: "I use the Oxford comma to make lists clearer. When do you find a list reads better without it?",
-      answers: [["no", 0.96], ["no", 0.99], [INVITES_DEBATE, 0.95]] },
+      answers: [[4, 96], [1, 99], [95, 2, 3]] },
     { author: "@polar_dad", text: "Fixed the sled with a bit of rope. The kids say it is faster now.",
-      answers: [["no", 0.98], ["no", 0.99], [NO_DISPUTE, 0.96]] },
+      answers: [[2, 98], [1, 99], [3, 1, 96]] },
     { author: "@rage_bait_daily", text: "Cereal before milk. Everyone who disagrees is a fool, sorry not sorry.",
-      answers: [["yes", 0.95], ["yes", 0.93], [SHUTS_IT_DOWN, 0.97]] },
+      answers: [[95, 5], [93, 7], [1, 97, 2]] },
     { author: "@tundra_runner", text: "Ran 10k at minus 15. Eyelashes froze, mood excellent.",
-      answers: [["no", 0.96], ["no", 0.99], [NO_DISPUTE, 0.98]] },
+      answers: [[4, 96], [1, 99], [1, 1, 98]] },
     { author: "@dark_mode_or_die", text: "Light mode users, what is wrong with you? Seriously, what?",
-      answers: [["yes", 0.87], ["no", 0.58], [SHUTS_IT_DOWN, 0.89]] },
+      answers: [[87, 13], [42, 58], [4, 89, 7]] },
     { author: "@harbour_seal", text: "Fish soup at the market stall again. Same table, same view.",
-      answers: [["no", 0.97], ["no", 0.99], [NO_DISPUTE, 0.96]] },
+      answers: [[3, 97], [1, 99], [2, 2, 96]] },
   ];
   const LABEL = "A sketch of unpolar with made-up posts that move on by themselves. Press Enter to "
     + "add a filter or change its question. Press 1, 2 or 3 to toggle answers in order, or Y or N for "
     + "yes or no. Use the up and down arrows to move through posts, and Escape to remove the filter. "
-    + "Click a dimmed post to show it.";
+    + "Click a dimmed post to show it. Use [ and ] to adjust the dim-total threshold, and I for help. "
+    + "Keep at least one dim answer and one non-dim answer.";
 
   const container = document.getElementById("sandbox");
   const header = document.querySelector("header");
@@ -104,7 +108,9 @@
     question: 0,
     typingStart: 0,
     selected: new Set(),
-    posts: POSTS.map((post) => ({ ...post, dim: 0, revealed: false })),
+    threshold: DEFAULT_THRESHOLD,
+    info: false,
+    posts: POSTS.map((post) => ({ ...post, revealed: false })),
     hits: [],
     // The row in the middle, in rows: row k shows post k modulo the posts, so
     // the feed has no end. A whole number when the feed stands still.
@@ -150,17 +156,26 @@
     state.open = true;
     state.question = question;
     state.typingStart = p.millis();
-    state.selected.clear();
-    state.posts.forEach((post) => { post.revealed = false; });
+    state.selected = new Set([QUESTIONS[question].dim]);
+    state.threshold = DEFAULT_THRESHOLD;
+    state.info = false;
+    resetReveals();
+    fitCanvas(p);
   }
 
   function nextQuestion(p) {
     ask(p, state.open ? (state.question + 1) % QUESTIONS.length : 0);
   }
 
-  function removeFilter() {
+  function removeFilter(p) {
     state.open = false;
     state.selected.clear();
+    state.info = false;
+    resetReveals();
+    fitCanvas(p);
+  }
+
+  function resetReveals() {
     state.posts.forEach((post) => { post.revealed = false; });
   }
 
@@ -168,16 +183,42 @@
     if (!state.open || !questionShown(p)) {
       return;
     }
-    if (state.selected.has(answer)) {
+    const answers = QUESTIONS[state.question].answers;
+    if (answers.length === 2) {
+      if (state.selected.has(answer)) return;
+      state.selected = new Set([answer]);
+    } else if (state.selected.has(answer) && state.selected.size > 1) {
       state.selected.delete(answer);
-    } else {
+    } else if (!state.selected.has(answer) && state.selected.size < answers.length - 1) {
       state.selected.add(answer);
+    } else {
+      return;
     }
+    resetReveals();
+  }
+
+  function adjustThreshold(p, by) {
+    if (!state.open || !questionShown(p)) return;
+    const next = Math.max(THRESHOLD_STEP, Math.min(MAX_THRESHOLD, state.threshold + by));
+    if (next === state.threshold) return;
+    state.threshold = next;
+    resetReveals();
+  }
+
+  function toggleInfo(p) {
+    if (!state.open || !questionShown(p)) return;
+    state.info = !state.info;
+    fitCanvas(p);
+  }
+
+  function dimTotal(post) {
+    const answers = QUESTIONS[state.question].answers;
+    return post.answers[state.question].reduce((sum, chance, index) =>
+      sum + (state.selected.has(answers[index]) ? chance : 0), 0);
   }
 
   function matches(post) {
-    const [answer, chance] = post.answers[state.question];
-    return state.open && state.selected.has(answer) && chance >= THRESHOLD;
+    return state.open && dimTotal(post) > state.threshold;
   }
 
   // The reader's own input stops the steps for a while.
@@ -210,9 +251,6 @@
       state.snapAt = null;
     }
     state.scroll += (state.target - state.scroll) * ease();
-    for (const post of state.posts) {
-      post.dim += ((matches(post) && !post.revealed ? 1 : 0) - post.dim) * ease();
-    }
   }
 
   // Drawing.
@@ -308,10 +346,13 @@
   // The bar keeps the room of its tallest preset, open or closed, so the
   // feed's window and its middle stay put when the filter opens or closes.
   function barHeight(p) {
-    return Math.max(...QUESTIONS.map(({ text, answers }) => {
+    const questions = Math.max(...QUESTIONS.map(({ text, answers }) => {
       const lines = questionLines(p, text).length;
       return lines * theme.text * LINE + PAD / 2 + choiceLayout(p, answers).at(-1).y + pillHeight();
     }));
+    p.textSize(theme.note);
+    const info = state.info ? GAP + wrap(p, FILTER_INFO, p.width - 2 * PAD).length * theme.note * LINE : 0;
+    return questions + GAP + pillHeight() + info;
   }
 
   function drawQuestion(p) {
@@ -338,7 +379,7 @@
       p.rect(caret.x + 2, caret.y + 2, 2, theme.text);
     }
     const remove = p.width - PAD - pillWidth(p, "×");
-    pill(p, "×", remove, PAD, false, removeFilter);
+    pill(p, "×", remove, PAD, false, () => removeFilter(p));
     pill(p, "↻", remove - GAP - pillWidth(p, "↻"), PAD, false, () => nextQuestion(p));
     if (questionShown(p)) {
       drawChoices(p, answers, PAD + lines.length * lineHeight + PAD / 2);
@@ -356,19 +397,42 @@
     for (const { answer, x, y } of choices) {
       pill(p, answer, x, top + y, state.selected.has(answer), () => toggle(p, answer));
     }
+    drawThreshold(p, top + choices.at(-1).y + pillHeight() + GAP);
   }
 
-  function frost(p, post, box) {
-    if (post.dim < 0.01) {
+  function drawThreshold(p, top) {
+    const controls = [["−", () => adjustThreshold(p, -THRESHOLD_STEP)],
+      ["+", () => adjustThreshold(p, THRESHOLD_STEP)], ["(i)", () => toggleInfo(p)]];
+    let x = p.width - PAD - controls.reduce((sum, [label]) => sum + pillWidth(p, label), 0) - 2 * GAP;
+    p.noStroke();
+    p.fill(theme.muted);
+    p.textAlign(p.LEFT, p.CENTER);
+    p.text(`Dim > ${state.threshold}%`, PAD, top + pillHeight() / 2);
+    p.textAlign(p.LEFT, p.TOP);
+    for (const [label, action] of controls) {
+      pill(p, label, x, top, label === "(i)" && state.info, action);
+      x += pillWidth(p, label) + GAP;
+    }
+    if (state.info) {
+      p.fill(theme.muted);
+      wrap(p, FILTER_INFO, p.width - 2 * PAD).forEach((line, index) =>
+        p.text(line, PAD, top + pillHeight() + GAP + index * theme.note * LINE));
+    }
+  }
+
+  function frost(p, dim, box) {
+    if (!dim) {
       return;
     }
     p.noStroke();
-    p.fill(tint(p, theme.paper, 170 * post.dim));
+    p.fill(tint(p, theme.paper, 170 * dim));
     p.rect(box.x, box.y, box.width, box.height, RADIUS);
   }
 
-  function verdictScore(answer, chance) {
-    return `${answer} ${chance.toFixed(2)}`;
+  function verdictScore(post, question) {
+    const scores = post.answers[question];
+    const chance = Math.max(...scores);
+    return `${QUESTIONS[question].answers[scores.indexOf(chance)]} ${(chance / 100).toFixed(2)}`;
   }
 
   function verdictLayout(p, width) {
@@ -376,33 +440,25 @@
     const authorWidth = Math.max(...state.posts.map((post) => p.textWidth(post.author)));
     p.textStyle(p.NORMAL);
     const scoreWidth = Math.max(...state.posts.flatMap((post) =>
-      post.answers.map(([answer, chance]) => p.textWidth(verdictScore(answer, chance)))));
+      post.answers.map((_, question) => p.textWidth(verdictScore(post, question)))));
     const besideAuthor = width - authorWidth - GAP;
-    return besideAuthor < scoreWidth ? { below: true, width } : { below: false, width: besideAuthor };
+    return { below: besideAuthor < scoreWidth };
   }
 
-  function verdict(p, post, box, focus, layout) {
+  function verdict(p, post, box, layout) {
     if (!state.open || !questionShown(p)) {
       return;
     }
-    const [answer, chance] = post.answers[state.question];
     p.textSize(theme.note);
-    const score = verdictScore(answer, chance);
-    let label = score;
-    if (matches(post)) {
-      const status = `${score} · ${post.revealed ? "shown" : "dimmed"}`;
-      const hint = `${status}, tap to show`;
-      if (!post.revealed && p.textWidth(hint) <= layout.width) {
-        label = hint;
-      } else if (p.textWidth(status) <= layout.width) {
-        label = status;
-      }
-    }
-    const y = layout.below ? box.y + box.height - INSET - theme.note * LINE : box.y + INSET;
+    const score = verdictScore(post, state.question);
+    const status = matches(post) ? (post.revealed ? "shown" : "dimmed") : "kept";
+    const bottom = box.y + box.height - INSET - theme.note * LINE;
+    const y = layout.below ? bottom - theme.note * LINE : box.y + INSET;
     p.noStroke();
-    p.fill(tint(p, theme.muted, 255 * focus));
+    p.fill(theme.muted);
     p.textAlign(p.RIGHT, p.TOP);
-    p.text(label, box.x + box.width - INSET, y);
+    p.text(score, box.x + box.width - INSET, y);
+    p.text(`Dim ${dimTotal(post)}% / ${state.threshold}% · ${status}`, box.x + box.width - INSET, bottom);
     p.textAlign(p.LEFT, p.TOP);
   }
 
@@ -410,7 +466,7 @@
   // as tall as the longest post, the bar's lower edge and the window's middle.
   // Measured again when the canvas or the text size changes.
   function feedLayout(p) {
-    const key = `${p.width} ${p.height} ${theme.note}`;
+    const key = `${p.width} ${p.height} ${theme.note} ${state.info}`;
     if (state.layoutKey !== key) {
       const edge = PAD + barHeight(p) + PAD / 2;
       p.textSize(theme.note);
@@ -418,16 +474,11 @@
       const result = verdictLayout(p, width);
       const lines = state.posts.map((post) => wrap(p, post.text, width));
       const bodyLines = Math.max(...lines.map((each) => each.length));
-      const row = 2 * INSET + theme.note * LINE * (1 + bodyLines + Number(result.below));
+      const row = 2 * INSET + theme.note * LINE * (2 + bodyLines + Number(result.below));
       state.layout = { lines, row, pitch: row + GAP, edge, middle: (edge + p.height) / 2, result };
       state.layoutKey = key;
     }
     return state.layout;
-  }
-
-  // How clearly a row shows: whole in the middle, fainter each row away.
-  function focusOf(distance) {
-    return Math.max(FAINTEST, 1 - Math.abs(distance) * ROW_FADE);
   }
 
   // A tap on the row in the middle shows or dims its post; on another row it
@@ -443,15 +494,15 @@
     const { lines, row: height, edge, result } = feedLayout(p);
     const index = ((row % state.posts.length) + state.posts.length) % state.posts.length;
     const post = state.posts[index];
-    const focus = focusOf(row - state.scroll);
+    const dim = matches(post) && !post.revealed ? 1 : 0;
     const box = { x: PAD, y, width: p.width - 2 * PAD, height };
     const lineHeight = theme.note * LINE;
     p.textSize(theme.note);
-    p.stroke(tint(p, theme.accent, 70 * focus));
+    p.stroke(tint(p, theme.accent, 70));
     p.strokeWeight(1);
-    p.fill(tint(p, theme.accent, 14 * focus));
+    p.fill(tint(p, theme.accent, 14));
     p.rect(box.x, box.y, box.width, box.height, RADIUS);
-    const alpha = 255 * (1 - FADED_TEXT * post.dim) * focus;
+    const alpha = 255 * (1 - FADED_TEXT * dim);
     p.noStroke();
     p.textStyle(p.BOLD);
     p.fill(tint(p, theme.muted, alpha));
@@ -459,8 +510,8 @@
     p.textStyle(p.NORMAL);
     p.fill(tint(p, theme.ink, alpha));
     lines[index].forEach((line, at) => p.text(line, box.x + INSET, y + INSET + lineHeight * (at + 1)));
-    frost(p, post, box);
-    verdict(p, post, box, focus, result);
+    frost(p, dim, box);
+    verdict(p, post, box, result);
     const top = Math.max(y, edge); // the part under the bar takes no taps
     const action = rowAction(p, row, post);
     if (action && top < y + height) {
@@ -478,18 +529,12 @@
     }
   }
 
-  // The bar stands on the paper; the feed comes out from under it and goes on
-  // below the canvas, fading at both ends as a feed scrolled on a phone does.
-  function fadeEdges(p, edge) {
-    const step = FADE / FADE_STEPS;
+  // Clip under the controls without fading any post: opacity means filtering,
+  // never distance from the middle or a decorative edge gradient.
+  function coverBar(p, edge) {
     p.noStroke();
     p.fill(theme.paper);
     p.rect(0, 0, p.width, edge);
-    for (let index = 1; index <= FADE_STEPS; index += 1) {
-      p.fill(tint(p, theme.paper, (255 * index) / FADE_STEPS));
-      p.rect(0, edge + FADE - index * step, p.width, step + 1);
-      p.rect(0, p.height - FADE + (index - 1) * step, p.width, step + 1);
-    }
   }
 
   function draw(p) {
@@ -497,7 +542,7 @@
     state.hits = [];
     moveFeed(p);
     drawFeed(p);
-    fadeEdges(p, feedLayout(p).edge);
+    coverBar(p, feedLayout(p).edge);
     if (state.open) {
       drawQuestion(p);
     } else {
@@ -506,6 +551,14 @@
   }
 
   // Input and lifecycle.
+
+  function fitCanvas(p) {
+    const width = container.clientWidth;
+    const minimum = parseFloat(getComputedStyle(container).minHeight);
+    p.resizeCanvas(width, minimum, true);
+    const { edge, row } = feedLayout(p);
+    p.resizeCanvas(width, Math.ceil(Math.max(minimum, edge + row + 2 * GAP)), true);
+  }
 
   function hitAt(event, canvas) {
     const box = canvas.getBoundingClientRect();
@@ -525,7 +578,11 @@
     if (event.key === "Enter" || event.key === " ") {
       nextQuestion(p);
     } else if (event.key === "Escape") {
-      removeFilter();
+      removeFilter(p);
+    } else if (event.key === "[" || event.key === "]") {
+      adjustThreshold(p, event.key === "[" ? -THRESHOLD_STEP : THRESHOLD_STEP);
+    } else if (key === "i") {
+      toggleInfo(p);
     } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       tick(p, event.key === "ArrowDown" ? 1 : -1);
     } else if (answers.includes(answer)) {
@@ -648,16 +705,17 @@
       p.frameRate(FRAME_RATE);
       p.textFont(canvasFont(theme.font));
       p.textAlign(p.LEFT, p.TOP);
+      fitCanvas(p);
       listen(p);
     };
     p.draw = () => draw(p);
     // Showing or hiding a phone's address bar resizes the window, not the sketch.
     p.windowResized = () => {
       pauseWhenHidden(p);
-      if (container.clientWidth === p.width && container.clientHeight === p.height) {
+      if (container.clientWidth === p.width) {
         return;
       }
-      p.resizeCanvas(container.clientWidth, container.clientHeight);
+      fitCanvas(p);
     };
   }, container);
 })();

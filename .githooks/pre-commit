@@ -7,4 +7,4 @@ trap 'rm -rf "$staged"' EXIT
 # dash runs the EXIT trap on exit but not on a signal, so turn signals into exits.
 trap 'exit 130' INT TERM HUP
 git checkout-index --all --prefix="$staged/"
-make --no-print-directory -f "$staged/Makefile" check ROOT="$staged"
+make --no-print-directory -f "$staged/Makefile" test ROOT="$staged"

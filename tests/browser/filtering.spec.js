@@ -1,0 +1,171 @@
+const { test, expect } = require("@playwright/test");
+const { open, frame, key, drawing, post, tap, contrast, configure, opacity, advance, shift, outcome } = require("./canvas");
+const { ANSWERS, POSTS } = require("./cases");
+
+test.beforeEach(async ({ page }) => {
+  page.browserErrors = [];
+  page.on("pageerror", (error) => page.browserErrors.push(error.message));
+  await open(page);
+});
+
+test.afterEach(async ({ page }) => expect(page.browserErrors).toEqual([]));
+
+test("given berry revealed under the old filter, changing categories dims it again", async ({ page }) => {
+  await configure(page, 2, 6);
+  await advance(page, 11);
+  await tap(page, "@berry_picker");
+  expect((await post(page, "@berry_picker")).some(({ text }) => text.includes("shown"))).toBe(true);
+  await key(page, "3");
+  await key(page, "3");
+  const rows = await post(page, "@berry_picker");
+  expect(rows.some(({ text }) => text === "no dispute 0.97")).toBe(true);
+  expect(opacity(rows[1])).toBeCloseTo(0.25, 2);
+  expect(rows.some(({ text }) => text.includes("dimmed"))).toBe(true);
+});
+
+test("given shuts it down and no dispute selected, krill at 0.78 is dimmed by their sum", async ({ page }) => {
+  await configure(page, 2, 6);
+  await advance(page, 8);
+  const rows = await post(page, "@krill_kitchen");
+  expect(rows.some(({ text }) => text.includes("shuts it down 0.78"))).toBe(true);
+  expect(opacity(rows[1])).toBeCloseTo(0.25, 2);
+  expect(rows.some(({ text }) => text.includes("dimmed"))).toBe(true);
+});
+
+test("given invites debate unselected, comma stays opaque away from the carousel centre", async ({ page }) => {
+  await configure(page, 2, 6);
+  await advance(page, 12);
+  const centre = await post(page, "@comma_notes");
+  expect(opacity(centre[1])).toBe(1);
+  await advance(page, 1);
+  const offcentre = await post(page, "@comma_notes");
+  expect(opacity(offcentre[1])).toBe(1);
+  expect(offcentre.some(({ text }) => text === "invites debate 0.95")).toBe(true);
+});
+
+for (const [question, answers] of ANSWERS.entries()) {
+  test(`given question ${question + 1}, every category subset controls every post's rendered pixels and status`, async ({ page }) => {
+    test.setTimeout(300000);
+    const unfiltered = new Map();
+    for (const [author] of POSTS) {
+      unfiltered.set(author, await contrast(page, (await post(page, author))[1]));
+      await advance(page, 1);
+    }
+    for (let mask = 1; mask < 2 ** answers.length - 1; mask += 1) {
+      await configure(page, question, mask);
+      for (const [author, distributions] of POSTS) {
+        const total = distributions[question].reduce((sum, score, bit) => sum + (mask & (1 << bit) ? score : 0), 0);
+        const dimmed = total > 80;
+        const label = `Dim ${total}% / 80% · ${dimmed ? "dimmed" : "kept"}`;
+        const rows = await outcome(page, author, label);
+        const rendered = await contrast(page, rows[1]);
+        expect(rendered / unfiltered.get(author), `${author}, mask ${mask}: actual glyph pixels`)
+          .toBeLessThan(dimmed ? 0.2 : 1.1);
+        if (!dimmed) expect(rendered / unfiltered.get(author), author).toBeGreaterThan(0.9);
+        let previousY = rows[0].y;
+        for (const fraction of [0.15, -0.30, 0.15]) {
+          await shift(page, fraction);
+          const moved = await outcome(page, author, label);
+          expect((moved[0].y - previousY) * Math.sign(fraction), "Post actually moves in the requested direction")
+            .toBeLessThan(-1);
+          previousY = moved[0].y;
+          expect(opacity(moved[1]), `${author}, mask ${mask}: opacity while moving`)
+            .toBeCloseTo(dimmed ? 0.25 : 1, 2);
+          const ratio = await contrast(page, moved[1]) / rendered;
+          expect(ratio, `${author}: glyph pixels away from centre`).toBeGreaterThan(0.9);
+          expect(ratio, `${author}: glyph pixels away from centre`).toBeLessThan(1.1);
+        }
+        await frame(page, 250);
+        await advance(page, 1);
+      }
+    }
+  });
+
+  test(`given question ${question + 1}, empty and complete dim subsets cannot replace a valid filter`, async ({ page }) => {
+    for (const mask of new Set([1, (1 << (answers.length - 1)) - 1])) {
+      await configure(page, question, mask);
+      const before = (await post(page, "@north_wind")).at(-1).text;
+      if (mask === 1) {
+        await key(page, "1");
+        expect((await post(page, "@north_wind")).at(-1).text).toBe(before);
+      }
+      for (let bit = 0; bit < answers.length; bit += 1) {
+        if (!(mask & (1 << bit))) await key(page, String(bit + 1));
+      }
+      const paper = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--color-paper").trim());
+      const count = (await drawing(page)).filter(({ text, fill }) => answers.includes(text) && fill === paper).length;
+      expect(count).toBeGreaterThan(0);
+      expect(count).toBeLessThan(answers.length);
+    }
+  });
+}
+
+test("given a revealed post, editing the threshold clears the old reveal override", async ({ page }) => {
+  await configure(page, 2, 6);
+  await advance(page, 8);
+  await outcome(page, "@krill_kitchen", "Dim 88% / 80% · dimmed");
+  await tap(page, "@krill_kitchen");
+  await outcome(page, "@krill_kitchen", "Dim 88% / 80% · shown");
+  await tap(page, "+");
+  await outcome(page, "@krill_kitchen", "Dim 88% / 85% · dimmed");
+  await tap(page, "+");
+  await outcome(page, "@krill_kitchen", "Dim 88% / 90% · kept");
+});
+
+test("given a dim sum equal to the threshold, the post stays visibly kept", async ({ page }) => {
+  await configure(page, 0, 1);
+  await advance(page, 14);
+  await key(page, "]");
+  await key(page, "]");
+  await key(page, "]");
+  const rows = await outcome(page, "@rage_bait_daily", "Dim 95% / 95% · kept");
+  expect(opacity(rows[1])).toBe(1);
+});
+
+test("given automatic animation and carousel wrap, decisions never interpolate or move between posts", async ({ page }) => {
+  await configure(page, 2, 6);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await advance(page, -1);
+  await frame(page, 2000);
+  await outcome(page, "@harbour_seal", "Dim 98% / 80% · dimmed");
+  await advance(page, 1);
+  await frame(page, 2000);
+  const rows = await outcome(page, "@north_wind", "Dim 99% / 80% · dimmed");
+  expect(opacity(rows[1])).toBeCloseTo(0.25, 2);
+  await frame(page, 5500);
+  const next = await outcome(page, "@fjord_morning", "Dim 98% / 80% · dimmed");
+  expect(opacity(next[1])).toBeCloseTo(0.25, 2);
+  expect(Math.abs(next[0].y - rows[0].y)).toBeLessThan(1);
+});
+
+test("given threshold help open, the explanation and post verdict fit on mobile", async ({ page }, testInfo) => {
+  await configure(page, 2, 6);
+  await advance(page, 11);
+  await tap(page, "(i)");
+  const help = (await drawing(page)).map(({ text }) => text).join(" ");
+  expect(help).toContain("greater than the threshold, not equal");
+  await outcome(page, "@berry_picker", "Dim 98% / 80% · dimmed");
+  await page.screenshot({ path: testInfo.outputPath("threshold-help.png"), fullPage: true });
+});
+
+test("given a revealed post, mobile reflow preserves its filtering decision", async ({ page }, testInfo) => {
+  await configure(page, 2, 6);
+  await advance(page, 11);
+  await tap(page, "@berry_picker");
+  for (const width of [320, 768, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    // Viewport resize is delivered by the real browser outside the fake timer
+    // queue. Wait for a newly painted layout, not an arbitrary virtual delay.
+    await expect.poll(async () => {
+      await frame(page);
+      return page.locator("#sandbox canvas").evaluate((canvas, expectedWidth) => {
+        const label = canvas.drawn.find(({ text }) => text === "Dim 98% / 80% · shown");
+        return innerWidth === expectedWidth && canvas.clientWidth === canvas.parentElement.clientWidth
+          && label && Math.abs(label.x + label.width - (canvas.clientWidth - 24)) < 1;
+      }, width);
+    }).toBe(true);
+    const rows = await outcome(page, "@berry_picker", "Dim 98% / 80% · shown");
+    expect(opacity(rows[1])).toBe(1);
+  }
+  await page.screenshot({ path: testInfo.outputPath("revealed-mobile.png"), fullPage: true });
+});

@@ -85,8 +85,9 @@ the sketch still draws but takes no input, so a finger on it scrolls the page.
 the app: made-up posts, a filter you add, and the posts it dims frosting over.
 The 18 posts form a flat picker, as the time picker on iOS without the drum:
 rows of one height, as tall as the longest post, move a tick at a time and
-always stop with one post in the middle of the feed's window, the others
-fainter by half for each row away. The bar keeps the room of its
+always stop with one post in the middle of the feed's window. Opacity means
+filtering only: neither distance from the middle nor an edge gradient fades
+a post. The bar keeps the room of its
 tallest question whether the filter is open or closed, so the window and its
 middle stay put. The picker ticks on by itself every 3.2 s, and after the last
 post comes the first again, about a minute a round. A drag moves the rows
@@ -100,6 +101,11 @@ steps wait 5 s after the reader's own input and do not run with
 header is at least half opaque, and scrolls the page after that.
 It reads its colours, the font and the sizes `--size-text` and `--size-note`
 from the tokens (`site/tokens.js`), so it follows them and dark mode.
+The canvas may grow at narrow widths so the wrapped controls and one whole
+post, including its confidence and status lines, fit. The selected answers'
+summed probability must be greater than the visible threshold; (i) explains
+the rule. A filter edit clears reveal overrides, but moving or resizing does
+not. `tests/browser/` verifies real rendering in Chromium and mobile WebKit.
 
 **The progress bar** (`site/progress.js`, on p5.js) runs along the top of the
 window, 0.75rem from its top and sides, as superlogical's field stands 0.75rem
@@ -155,7 +161,7 @@ colour tokens with alpha, which mix into new shades where they overlap; a
 
 ## Where the checks run
 
-1. The pre-commit hook runs `make check` on the staged files. Run `make hooks`
+1. The pre-commit hook runs `make test` on the staged files. Run `make hooks`
    once per clone to enable it.
-2. CI runs `make check` on every pull request.
+2. CI runs `make test` on every pull request.
 3. The deploy workflow runs the same check before it publishes `site/`.
