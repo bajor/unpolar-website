@@ -62,6 +62,18 @@ header,
 header {
   padding-top: 3rem;
   padding-bottom: 1rem;
+  isolation: isolate;
+}
+
+header h1 {
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 0 0.25rem var(--color-paper);
+}
+
+header.editing-filter h1 {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .sheet {
@@ -92,8 +104,9 @@ header {
    ponytail: the steps are rem of scroll: 10rem, where the first text after the
    beta card reaches the header's last line on a wide window (158px, 190px on a
    phone), and 40rem, a little past the header's height (515px wide, 578px on a
-   phone); a timeline of the sticky header itself stays still in Chromium 156,
-   so move them if the header or the beta card changes height. */
+   phone before the feed window was expanded); the first text and header's last
+   line move down together with the window's expansion. A timeline of the
+   sticky header itself stays still in Chromium 156. */
 @supports (animation-timeline: scroll()) {
   header {
     animation: fade linear both;
@@ -151,7 +164,7 @@ h1 {
   cursor: pointer;
 }
 
-/* Reserve space; the sketch can grow to fit wrapped controls and a whole post. */
+/* The shipped minimum anchors the middle; the canvas extends around it. */
 .sandbox {
   margin-top: 1.5rem;
   min-height: 22rem;
@@ -159,6 +172,8 @@ h1 {
 
 .sandbox canvas {
   display: block;
+  position: relative;
+  z-index: 0;
   border-radius: 1rem;
 }
 

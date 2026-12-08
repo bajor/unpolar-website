@@ -22,6 +22,10 @@
   const RADIUS = 12;
   const LINE = 1.4; // line height, as a multiple of the text size
   const PILL = 2.2; // button height, as a multiple of the note size
+  const VISIBLE_POSTS = 3;
+  const EDGE_FADE_ROWS = 1; // at least one additional row fades at each end
+  const FADE_STOPS = 32;
+  const CONTROL_HALO = 4; // paper behind control glyphs over the fading feed
   const FADED_TEXT = 0.75; // share of a dimmed post's text that fades
   const RIPPLE_MS = 1600;
   const STEP_MS = 3200; // the feed moves on one row by itself this often
@@ -119,6 +123,7 @@
     dragged: false,
     layout: null,
     layoutKey: "",
+    minimumHeight: 0,
   };
   const { readTheme, tint } = tokens;
   let theme;
@@ -269,7 +274,7 @@
     const height = pillHeight();
     p.strokeWeight(1.5);
     p.stroke(theme.accent);
-    p.fill(filled ? theme.accent : tint(p, theme.paper, 0));
+    p.fill(filled ? theme.accent : theme.paper);
     p.rect(x, y, width, height, height / 2);
     p.noStroke();
     p.fill(filled ? theme.paper : theme.accent);
@@ -280,7 +285,7 @@
     state.hits.push({ x, y, width, height, action });
   }
 
-  function drawAddButton(p) {
+  function drawAddButton(p, top) {
     const height = pillHeight();
     const phase = reduceMotion.matches ? 1 : (p.millis() % RIPPLE_MS) / RIPPLE_MS;
     const grow = phase * 7;
@@ -288,20 +293,22 @@
     p.noFill();
     p.strokeWeight(1.5);
     p.stroke(tint(p, theme.accent, 160 * (1 - phase)));
-    p.rect(PAD - grow, PAD - grow, width + 2 * grow, height + 2 * grow, height / 2 + grow);
-    pill(p, "+ Add filter", PAD, PAD, true, () => nextQuestion(p));
+    p.rect(PAD - grow, top - grow, width + 2 * grow, height + 2 * grow, height / 2 + grow);
+    pill(p, "+ Add filter", PAD, top, true, () => nextQuestion(p));
     const hint = "Ask every post a question of your own.";
     p.textSize(theme.note);
     p.textStyle(p.NORMAL);
-    p.noStroke();
+    p.stroke(theme.paper);
+    p.strokeWeight(CONTROL_HALO);
     p.fill(theme.muted);
     p.textAlign(p.LEFT, p.CENTER);
     if (PAD + width + 2 * GAP + p.textWidth(hint) < p.width - PAD) {
-      p.text(hint, PAD + width + 2 * GAP, PAD + height / 2);
+      p.text(hint, PAD + width + 2 * GAP, top + height / 2);
     } else {
-      p.text(hint, PAD, PAD + height + PAD + theme.note * LINE / 2); // the bar's room has space below
+      p.text(hint, PAD, top + height + PAD + theme.note * LINE / 2);
     }
     p.textAlign(p.LEFT, p.TOP);
+    p.noStroke();
   }
 
   // The question wraps clear of the ↻ and × buttons drawQuestion puts beside it.
@@ -314,7 +321,7 @@
     return lines;
   }
 
-  function choiceLayout(p, answers) {
+  function choiceLayout(p, answers, rowGap = GAP) {
     p.textSize(theme.note);
     p.textStyle(p.NORMAL);
     let x = PAD + p.textWidth(DIM_IF) + GAP;
@@ -323,7 +330,7 @@
       const width = pillWidth(p, answer);
       if (x + width > p.width - PAD && x > PAD) {
         x = PAD;
-        y += pillHeight() + GAP;
+        y += pillHeight() + rowGap;
       }
       const position = { answer, x, y };
       x += width + GAP;
@@ -331,8 +338,7 @@
     });
   }
 
-  // The bar keeps the room of its tallest preset, open or closed, so the
-  // feed's window and its middle stay put when the filter opens or closes.
+  // Keep the shipped axis reference; the visible controls are measured separately.
   function barHeight(p) {
     const questions = Math.max(...QUESTIONS.map(({ text, answers }) => {
       const lines = questionLines(p, text).length;
@@ -341,7 +347,15 @@
     return questions + GAP + pillHeight();
   }
 
-  function drawQuestion(p) {
+  function controlHeight(p) {
+    const { text, answers } = QUESTIONS[state.question];
+    const lines = questionLines(p, text).length;
+    const choices = choiceLayout(p, answers, GAP / 2);
+    return lines * theme.text * LINE + PAD / 2 + choices.at(-1).y
+      + pillHeight() + GAP / 2 + theme.note * LINE;
+  }
+
+  function drawQuestion(p, top) {
     const { text, answers } = QUESTIONS[state.question];
     const lines = questionLines(p, text);
     const lineHeight = theme.text * LINE;
@@ -349,50 +363,55 @@
     let caret = null;
     p.textSize(theme.text);
     p.textStyle(p.BOLD);
-    p.noStroke();
+    p.stroke(theme.paper);
+    p.strokeWeight(CONTROL_HALO);
     p.fill(theme.ink);
     lines.forEach((line, index) => {
       const shown = line.slice(0, Math.max(0, left));
-      p.text(shown, PAD, PAD + index * lineHeight);
+      p.text(shown, PAD, top + index * lineHeight);
       if (left >= 0 && left <= line.length) {
-        caret = { x: PAD + p.textWidth(shown), y: PAD + index * lineHeight };
+        caret = { x: PAD + p.textWidth(shown), y: top + index * lineHeight };
       }
       left -= line.length + 1;
     });
     p.textStyle(p.NORMAL);
+    p.noStroke();
     if (caret && !questionShown(p)) {
       p.fill(theme.accent);
       p.rect(caret.x + 2, caret.y + 2, 2, theme.text);
     }
     const remove = p.width - PAD - pillWidth(p, "×");
-    pill(p, "×", remove, PAD, false, () => removeFilter(p));
-    pill(p, "↻", remove - GAP - pillWidth(p, "↻"), PAD, false, () => nextQuestion(p));
+    pill(p, "×", remove, top, false, () => removeFilter(p));
+    pill(p, "↻", remove - GAP - pillWidth(p, "↻"), top, false, () => nextQuestion(p));
     if (questionShown(p)) {
-      drawChoices(p, answers, PAD + lines.length * lineHeight + PAD / 2);
+      drawChoices(p, answers, top + lines.length * lineHeight + PAD / 2);
     }
   }
 
   function drawChoices(p, answers, top) {
-    const choices = choiceLayout(p, answers);
+    const choices = choiceLayout(p, answers, GAP / 2);
     p.textStyle(p.NORMAL);
-    p.noStroke();
+    p.stroke(theme.paper);
+    p.strokeWeight(CONTROL_HALO);
     p.fill(theme.muted);
     p.textAlign(p.LEFT, p.CENTER);
     p.text(DIM_IF, PAD, top + pillHeight() / 2);
     p.textAlign(p.LEFT, p.TOP);
+    p.noStroke();
     for (const { answer, x, y } of choices) {
       pill(p, answer, x, top + y, state.selected.has(answer), () => toggle(p, answer));
     }
-    drawThreshold(p, top + choices.at(-1).y + pillHeight() + GAP);
+    drawThreshold(p, top + choices.at(-1).y + pillHeight() + GAP / 2);
   }
 
   function drawThreshold(p, top) {
-    p.noStroke();
+    p.stroke(theme.paper);
+    p.strokeWeight(CONTROL_HALO);
     p.fill(theme.muted);
     p.textStyle(p.NORMAL);
-    p.textAlign(p.LEFT, p.CENTER);
-    p.text(`Dim > ${state.threshold}%`, PAD, top + pillHeight() / 2);
     p.textAlign(p.LEFT, p.TOP);
+    p.text(`Dim > ${state.threshold}%`, PAD, top);
+    p.noStroke();
   }
 
   function frost(p, dim, box) {
@@ -441,7 +460,7 @@
   // as tall as the longest post, the bar's lower edge and the window's middle.
   // Measured again when the canvas or the text size changes.
   function feedLayout(p) {
-    const key = `${p.width} ${p.height} ${theme.note}`;
+    const key = `${p.width} ${state.minimumHeight} ${theme.note} ${state.open} ${state.question}`;
     if (state.layoutKey !== key) {
       const edge = PAD + barHeight(p) + PAD / 2;
       p.textSize(theme.note);
@@ -450,7 +469,18 @@
       const lines = state.posts.map((post) => wrap(p, post.text, width));
       const bodyLines = Math.max(...lines.map((each) => each.length));
       const row = 2 * INSET + theme.note * LINE * (2 + bodyLines + Number(result.below));
-      state.layout = { lines, row, pitch: row + GAP, edge, middle: (edge + p.height) / 2, result };
+      const pitch = row + GAP;
+      const axis = (edge + Math.ceil(Math.max(state.minimumHeight, edge + row + 2 * GAP))) / 2;
+      const half = (VISIBLE_POSTS * row + (VISIBLE_POSTS - 1) * GAP) / 2;
+      const panel = state.open ? controlHeight(p) : 0;
+      const bleed = Math.max(0, half + EDGE_FADE_ROWS * pitch - axis,
+        state.open ? panel + GAP + PAD - (axis - half) : 0);
+      const middle = axis + bleed;
+      const clearTop = middle - half;
+      const clearBottom = middle + half;
+      const controlsTop = state.open ? Math.min(PAD + bleed, clearTop - GAP - panel) : PAD + bleed;
+      state.layout = { lines, row, pitch, middle, result, bleed, clearTop, clearBottom,
+        controlsTop, height: 2 * middle };
       state.layoutKey = key;
     }
     return state.layout;
@@ -466,7 +496,7 @@
   }
 
   function drawPost(p, row, y) {
-    const { lines, row: height, edge, result } = feedLayout(p);
+    const { lines, row: height, clearTop, clearBottom, result } = feedLayout(p);
     const index = ((row % state.posts.length) + state.posts.length) % state.posts.length;
     const post = state.posts[index];
     const dim = matches(post) && !post.revealed ? 1 : 0;
@@ -487,29 +517,41 @@
     lines[index].forEach((line, at) => p.text(line, box.x + INSET, y + INSET + lineHeight * (at + 1)));
     frost(p, dim, box);
     verdict(p, post, box, result);
-    const top = Math.max(y, edge); // the part under the bar takes no taps
+    const top = Math.max(y, clearTop);
+    const bottom = Math.min(y + height, clearBottom);
     const action = rowAction(p, row, post);
-    if (action && top < y + height) {
-      state.hits.push({ ...box, y: top, height: y + height - top, action });
+    if (action && top < bottom) {
+      state.hits.push({ ...box, y: top, height: bottom - top, action });
     }
   }
 
   // The rows the window shows, around the row in the middle.
   function drawFeed(p) {
-    const { row, pitch, middle, edge } = feedLayout(p);
-    const first = Math.floor(state.scroll - (middle - edge) / pitch) - 1;
+    const { row, pitch, middle } = feedLayout(p);
+    const first = Math.floor(state.scroll - middle / pitch) - 1;
     const last = Math.ceil(state.scroll + (p.height - middle) / pitch) + 1;
     for (let at = first; at <= last; at += 1) {
       drawPost(p, at, middle - row / 2 + (at - state.scroll) * pitch);
     }
   }
 
-  // Clip under the controls without fading any post: opacity means filtering,
-  // never distance from the middle or a decorative edge gradient.
-  function coverBar(p, edge) {
-    p.noStroke();
-    p.fill(theme.paper);
-    p.rect(0, 0, p.width, edge);
+  // This window mask leaves all three central cards untouched by edge decoration.
+  function fadeEdges(p) {
+    const { clearTop, clearBottom, height } = feedLayout(p);
+    const context = p.drawingContext;
+    const mask = context.createLinearGradient(0, 0, 0, height);
+    for (let step = 0; step <= FADE_STOPS; step += 1) {
+      const t = step / FADE_STOPS;
+      const alpha = (t * t * (3 - 2 * t)) ** 2;
+      const color = tint(p, theme.paper, 255 * alpha).toString();
+      mask.addColorStop(t * clearTop / height, color);
+      mask.addColorStop(1 - t * (height - clearBottom) / height, color);
+    }
+    context.save();
+    context.globalCompositeOperation = "destination-in";
+    context.fillStyle = mask;
+    context.fillRect(0, 0, p.width, p.height);
+    context.restore();
   }
 
   function draw(p) {
@@ -517,11 +559,11 @@
     state.hits = [];
     moveFeed(p);
     drawFeed(p);
-    coverBar(p, feedLayout(p).edge);
+    fadeEdges(p);
     if (state.open) {
-      drawQuestion(p);
+      drawQuestion(p, feedLayout(p).controlsTop);
     } else {
-      drawAddButton(p);
+      drawAddButton(p, feedLayout(p).controlsTop);
     }
   }
 
@@ -530,10 +572,15 @@
   function fitCanvas(p) {
     state.hits = [];
     const width = container.clientWidth;
-    const minimum = parseFloat(getComputedStyle(container).minHeight);
-    p.resizeCanvas(width, minimum, true);
-    const { edge, row } = feedLayout(p);
-    p.resizeCanvas(width, Math.ceil(Math.max(minimum, edge + row + 2 * GAP)), true);
+    state.minimumHeight = parseFloat(getComputedStyle(container).minHeight);
+    p.resizeCanvas(width, state.minimumHeight, true);
+    const layout = feedLayout(p);
+    p.resizeCanvas(width, Math.ceil(layout.height), true);
+    p.canvas.style.top = `${-layout.bleed}px`;
+    container.style.marginBottom = `${-layout.bleed}px`;
+    const controlsTop = p.canvas.getBoundingClientRect().top + layout.controlsTop;
+    const titleBottom = header.querySelector("h1").getBoundingClientRect().bottom;
+    header.classList.toggle("editing-filter", state.open && controlsTop < titleBottom + GAP);
   }
 
   function hitAt(event, canvas) {
@@ -572,7 +619,7 @@
   // (style.css), the sheet covers it with its background or it is scrolled away.
   // Where the header fades, the sheet has no background and covers nothing.
   function pauseWhenHidden(p) {
-    const box = container.getBoundingClientRect();
+    const box = p.canvas.getBoundingClientRect();
     const covered = sheet.getBoundingClientRect().top <= box.top
       && getComputedStyle(sheet).backgroundColor !== TRANSPARENT;
     const opacity = Number(getComputedStyle(header).opacity);
@@ -621,6 +668,7 @@
 
   function listenPointer(p, canvas) {
     canvas.addEventListener("pointerdown", (event) => {
+      if (state.active) canvas.focus({ preventScroll: true });
       startDrag(event);
       canvas.setPointerCapture(event.pointerId);
     });
@@ -659,9 +707,11 @@
     // The sticky header never leaves the window, so the browser does not scroll
     // to a faded or covered sketch that takes focus; the sketch does.
     canvas.addEventListener("focus", () => {
-      if (!state.active && canvas.matches(":focus-visible")) {
+      if (!canvas.matches(":focus-visible")) return;
+      requestAnimationFrame(() => {
         scrollTo({ top: 0 });
-      }
+        pauseWhenHidden(p);
+      });
     });
     canvas.addEventListener("keydown", (event) => onKey(p, event));
     darkMode.addEventListener("change", () => { theme = readTheme(); });

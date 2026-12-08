@@ -72,8 +72,8 @@ scroll timelines the header fades into the page in step with the scroll,
 and the sheet has no background: only the beta card keeps one, so the text
 reads on the page's own paper. The header is at `opacity: 0.3` after 10rem,
 where the first text after the beta card reaches the header's last line, so
-it still shows faintly under the text, and at 0 after 40rem, a little past
-the header's height. Text over the header at 0.3 keeps at least 8.6:1
+it still shows faintly under the text, and at 0 after 40rem.
+Text over the header at 0.3 keeps at least 8.6:1
 contrast in light mode and 7.0:1 in dark mode, even over the header's own
 text. Without scroll timelines the header only stays, and the sheet keeps its
 background and covers it. Example: a window scrolled by 5rem (80px) shows the
@@ -85,11 +85,15 @@ the sketch still draws but takes no input, so a finger on it scrolls the page.
 the app: made-up posts, a filter you add, and the posts it dims frosting over.
 The 18 posts form a flat picker, as the time picker on iOS without the drum:
 rows of one height, as tall as the longest post, move a tick at a time and
-always stop with one post in the middle of the feed's window. Opacity means
-filtering only: neither distance from the middle nor an edge gradient fades
-a post. The bar keeps the room of its
-tallest question whether the filter is open or closed, so the window and its
-middle stay put. The picker ticks on by itself every 3.2 s, and after the last
+always stop with one post in the middle of the feed's window. Three complete
+central cards have no positional fade. Outside them, additional rows fade
+over at least one row at each end, with smooth, symmetric tails instead of a
+solid cover under the controls. This decoration does not change filtering
+opacity or status. The middle keeps its shipped page position as the window
+extends above and below it. On narrow screens the open editor uses the
+headline's space while keeping the headline's layout height, so the middle
+does not move and three complete cards still fit below the controls.
+The picker ticks on by itself every 3.2 s, and after the last
 post comes the first again, about a minute a round. A drag moves the rows
 with the finger and, let go, flings on as far as its speed takes it in 0.25 s,
 at most four rows, and stops on the nearest; the wheel, once the sketch has
@@ -101,8 +105,9 @@ steps wait 5 s after the reader's own input and do not run with
 header is at least half opaque, and scrolls the page after that.
 It reads its colours, the font and the sizes `--size-text` and `--size-note`
 from the tokens (`site/tokens.js`), so it follows them and dark mode.
-The canvas may grow at narrow widths so the wrapped controls and one whole
-post, including its confidence and status lines, fit. The selected answers'
+The canvas grows to fit three whole posts, including confidence and status
+lines, and the soft edges. Focusing it keeps the page at the top rather than
+scrolling the enlarged canvas into view and fading the header. The selected answers'
 summed probability must be greater than the visible threshold. A compact
 label shows it, with no adjustment or help buttons. The [ and ] keyboard
 shortcuts still adjust it. A filter edit clears reveal overrides, but moving or resizing does

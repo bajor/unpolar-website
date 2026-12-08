@@ -73,8 +73,10 @@ The compact threshold label has no adjustment or help buttons; [ and ]
 still adjust the threshold with a keyboard.
 The highest-answer label is not the dim total. Every question keeps a dim
 and a non-dim answer. A real filter edit clears manual reveal; navigation
-and viewport changes preserve it. Only a filtered, unrevealed post fades:
-carousel position, movement and edge decoration cannot change its opacity.
+and viewport changes preserve it. Filtering opacity and status do not depend
+on carousel position or movement. Three whole central cards stay outside the
+decorative edge fades. Additional rows disappear gradually over at least one
+row above and below them, symmetrically around the shipped middle axis.
 
 The regression suite pins the reported berry, krill and comma cases, all
 10 valid category subsets across all three questions and all 18 posts,
@@ -82,6 +84,8 @@ and the 6 invalid empty/full subsets. It drives actual controls, observes
 native Canvas2D text/alpha and final glyph pixels, and checks status labels
 at the centre and during movement in both directions. It also checks the
 threshold boundary, stale reveal, automatic/wrapped navigation and reflow.
+Layout regressions pin the middle's page coordinates, three unmasked cards,
+the actual pixels of both soft fades, and focus without page scrolling.
 
 ## Deploy
 
