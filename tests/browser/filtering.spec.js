@@ -11,36 +11,36 @@ test.beforeEach(async ({ page }) => {
 test.afterEach(async ({ page }) => expect(page.browserErrors).toEqual([]));
 
 test("given berry revealed under the old filter, changing categories dims it again", async ({ page }) => {
-  await configure(page, 2, 6);
+  await configure(page, 2, 5);
   await advance(page, 11);
   await tap(page, "@berry_picker");
   expect((await post(page, "@berry_picker")).some(({ text }) => text.includes("shown"))).toBe(true);
-  await key(page, "3");
-  await key(page, "3");
+  await key(page, "1");
+  await key(page, "1");
   const rows = await post(page, "@berry_picker");
-  expect(rows.some(({ text }) => text === "no dispute 0.97")).toBe(true);
+  expect(rows.some(({ text }) => text === "not at all 0.97")).toBe(true);
   expect(opacity(rows[1])).toBeCloseTo(0.25, 2);
   expect(rows.some(({ text }) => text.includes("dimmed"))).toBe(true);
 });
 
-test("given shuts it down and no dispute selected, krill at 0.78 is dimmed by their sum", async ({ page }) => {
-  await configure(page, 2, 6);
+test("given strongly and not at all selected, krill at 0.78 is dimmed by their sum", async ({ page }) => {
+  await configure(page, 2, 5);
   await advance(page, 8);
   const rows = await post(page, "@krill_kitchen");
-  expect(rows.some(({ text }) => text.includes("shuts it down 0.78"))).toBe(true);
+  expect(rows.some(({ text }) => text.includes("strongly 0.78"))).toBe(true);
   expect(opacity(rows[1])).toBeCloseTo(0.25, 2);
   expect(rows.some(({ text }) => text.includes("dimmed"))).toBe(true);
 });
 
-test("given invites debate unselected, comma stays opaque away from the carousel centre", async ({ page }) => {
-  await configure(page, 2, 6);
+test("given somewhat unselected, comma stays opaque away from the carousel centre", async ({ page }) => {
+  await configure(page, 2, 5);
   await advance(page, 12);
   const centre = await post(page, "@comma_notes");
   expect(opacity(centre[1])).toBe(1);
   await advance(page, 1);
   const offcentre = await post(page, "@comma_notes");
   expect(opacity(offcentre[1])).toBe(1);
-  expect(offcentre.some(({ text }) => text === "invites debate 0.95")).toBe(true);
+  expect(offcentre.some(({ text }) => text === "somewhat 0.95")).toBe(true);
 });
 
 for (const [question, answers] of ANSWERS.entries()) {
@@ -101,7 +101,7 @@ for (const [question, answers] of ANSWERS.entries()) {
 }
 
 test("given a revealed post, editing the threshold clears the old reveal override", async ({ page }) => {
-  await configure(page, 2, 6);
+  await configure(page, 2, 5);
   await advance(page, 8);
   await outcome(page, "@krill_kitchen", "Dim 88% / 80% · dimmed");
   await tap(page, "@krill_kitchen");
@@ -123,7 +123,7 @@ test("given a dim sum equal to the threshold, the post stays visibly kept", asyn
 });
 
 test("given automatic animation and carousel wrap, decisions never interpolate or move between posts", async ({ page }) => {
-  await configure(page, 2, 6);
+  await configure(page, 2, 5);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await advance(page, -1);
   await frame(page, 2000);
@@ -153,14 +153,14 @@ test("given a question change before repaint, stale answer clicks cannot corrupt
   await page.keyboard.press("Enter");
   await page.keyboard.press("Enter");
   await tap(page, "yes");
-  await tap(page, "invites debate");
+  await tap(page, "not at all");
   const [author, distributions] = POSTS[0];
-  const total = distributions[2][0] + distributions[2][1];
+  const total = distributions[2][0] + distributions[2][2];
   await outcome(page, author, `Dim ${total}% / 80% · dimmed`);
 });
 
 test("given a revealed post, mobile reflow preserves its filtering decision", async ({ page }, testInfo) => {
-  await configure(page, 2, 6);
+  await configure(page, 2, 5);
   await advance(page, 11);
   await tap(page, "@berry_picker");
   for (const width of [320, 768, 390]) {
