@@ -79,6 +79,9 @@ decorative edge fades. The expanded window is cropped by half a card at each
 end, leaving a soft fade over at least half a row above and below the three
 cards, symmetrically around the shipped middle axis. Controls stay in place;
 the shorter bottom edge exposes more of the App Store section.
+Questions start below the visible headline and wrap downward. On narrow
+screens the editor can cover upper posts; changing questions keeps the
+viewing window and middle axis fixed. Covered post portions ignore taps.
 
 The regression suite pins the reported berry, krill and comma cases, all
 10 valid category subsets across all three questions and all 18 posts,
@@ -87,7 +90,8 @@ native Canvas2D text/alpha and final glyph pixels, and checks status labels
 at the centre and during movement in both directions. It also checks the
 threshold boundary, stale reveal, automatic/wrapped navigation and reflow.
 Layout regressions pin the middle's page coordinates, three unmasked cards,
-the actual pixels of both soft fades, and focus without page scrolling.
+the actual pixels of both soft fades, focus without page scrolling, and a
+visible headline above questions that wrap downward.
 
 ## Deploy
 

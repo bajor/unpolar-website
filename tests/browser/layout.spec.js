@@ -1,5 +1,5 @@
 const { test, expect } = require("@playwright/test");
-const { open, frame, key, post, tap, configure, shift } = require("./canvas");
+const { open, frame, key, drawing, post, tap, configure, shift } = require("./canvas");
 
 // Page coordinates measured on the shipped 6414397 layout. Enlarging the
 // viewing area must not move this axis, including on the smallest WebKit.
@@ -70,6 +70,7 @@ test("given half-card trims at both ends, opening every question and resetting k
     const current = await geometry(page);
     expect(current.axis).toBeCloseTo(before.axis, 1);
     expect(current.pitch).toBeCloseTo(before.pitch, 5);
+    expect(current.box).toEqual(before.box);
     expect(await page.evaluate(() => scrollY)).toBe(0);
   }
   await key(page, "Escape");
@@ -118,7 +119,8 @@ test("given touch or pointer input on the enlarged canvas, focus and row selecti
   const before = await geometry(page);
   await page.locator("#sandbox canvas").evaluate((canvas) => canvas.blur());
   await tap(page, "+ Add filter");
-  await tap(page, "@harbour_seal");
+  // The editor can cover this post's author; its visible status remains tappable.
+  await tap(page, (await post(page, "@harbour_seal")).at(-1).text);
   expect((await geometry(page, "@harbour_seal")).axis).toBeCloseTo(before.axis, 1);
   await shift(page, 0.35);
   await frame(page, 250);
@@ -127,4 +129,34 @@ test("given touch or pointer input on the enlarged canvas, focus and row selecti
   expect((await geometry(page)).axis).toBeCloseTo(before.axis, 1);
   expect(await page.evaluate(() => scrollY)).toBe(0);
   expect(await page.locator("header").evaluate((header) => Number(getComputedStyle(header).opacity))).toBe(1);
+});
+
+test("given wrapped filter questions, the headline stays visible and questions grow downward from one anchor", async ({ page }, testInfo) => {
+  const title = page.getByRole("heading", { level: 1 });
+  const original = await title.boundingBox();
+  const questions = ["Is this post trying to make me angry?", "Does this post call people names?",
+    "How does this post handle disagreement?"];
+  const tops = [];
+  for (const [question, text] of questions.entries()) {
+    await configure(page, question, 1);
+    await expect(title).toHaveCSS("opacity", "1");
+    expect(await title.boundingBox()).toEqual(original);
+    const box = await page.locator("#sandbox canvas").boundingBox();
+    const lines = (await drawing(page)).filter(({ text: part }) => part && text.includes(part));
+    expect(lines.map(({ text }) => text).join(" ")).toBe(text);
+    const ys = lines.map(({ y }) => box.y + y);
+    expect(Math.min(...ys)).toBeGreaterThan(original.y + original.height);
+    expect(ys.slice(1).every((y, at) => y > ys[at]), "Wrapped lines grow downward").toBe(true);
+    tops.push(ys[0]);
+  }
+  expect(Math.max(...tops) - Math.min(...tops), "Changing the question cannot move its top upwards").toBeLessThan(0.05);
+  await page.locator("#sandbox canvas").evaluate((canvas) => canvas.blur());
+  await page.screenshot({ path: testInfo.outputPath("headline-and-wrapped-question.png") });
+});
+
+test("given editor text over an upper post, tapping the threshold hint cannot select the covered post", async ({ page }) => {
+  await configure(page, 2, 1);
+  const before = await geometry(page);
+  await tap(page, "Dim > 80%");
+  expect((await geometry(page)).axis).toBeCloseTo(before.axis, 1);
 });

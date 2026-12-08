@@ -71,11 +71,6 @@ header h1 {
   text-shadow: 0 0 0.25rem var(--color-paper);
 }
 
-header.editing-filter h1 {
-  opacity: 0;
-  pointer-events: none;
-}
-
 .sheet {
   padding-top: 2rem;
   padding-bottom: 5rem;

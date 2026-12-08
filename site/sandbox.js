@@ -357,6 +357,25 @@
       + pillHeight() + GAP / 2 + theme.note * LINE;
   }
 
+  function drawQuestionBackdrop(p, top) {
+    const bottom = top + controlHeight(p);
+    const edge = bottom + PAD;
+    const context = p.drawingContext;
+    const fade = context.createLinearGradient(0, bottom, 0, edge);
+    fade.addColorStop(0, theme.paper);
+    fade.addColorStop(1, tint(p, theme.paper, 0).toString());
+    context.save();
+    context.fillStyle = fade;
+    context.fillRect(0, 0, p.width, edge);
+    context.restore();
+    // Only exposed parts of posts remain tappable below the editor.
+    state.hits = state.hits.flatMap((hit) => {
+      const y = Math.max(hit.y, edge);
+      const height = hit.y + hit.height - y;
+      return height > 0 ? [{ ...hit, y, height }] : [];
+    });
+  }
+
   function drawQuestion(p, top) {
     const { text, answers } = QUESTIONS[state.question];
     const lines = questionLines(p, text);
@@ -462,7 +481,7 @@
   // as tall as the longest post, the bar's lower edge and the window's middle.
   // Measured again when the canvas or the text size changes.
   function feedLayout(p) {
-    const key = `${p.width} ${state.minimumHeight} ${theme.note} ${state.open} ${state.question}`;
+    const key = `${p.width} ${state.minimumHeight} ${theme.note}`;
     if (state.layoutKey !== key) {
       const edge = PAD + barHeight(p) + PAD / 2;
       p.textSize(theme.note);
@@ -474,14 +493,12 @@
       const pitch = row + GAP;
       const axis = (edge + Math.ceil(Math.max(state.minimumHeight, edge + row + 2 * GAP))) / 2;
       const half = (VISIBLE_POSTS * row + (VISIBLE_POSTS - 1) * GAP) / 2;
-      const panel = state.open ? controlHeight(p) : 0;
-      const bleed = Math.max(0, half + OVERSCAN_ROWS * pitch - axis,
-        state.open ? panel + GAP + PAD - (axis - half) : 0);
+      const bleed = Math.max(0, half + OVERSCAN_ROWS * pitch - axis);
       const middle = axis + bleed;
       const clearTop = middle - half;
       const clearBottom = middle + half;
       const fadeTop = EDGE_TRIM_ROWS * row;
-      const controlsTop = state.open ? Math.min(PAD + bleed, clearTop - GAP - panel) : PAD + bleed;
+      const controlsTop = PAD + bleed;
       state.layout = { lines, row, pitch, middle, result, bleed, clearTop, clearBottom,
         controlsTop, fadeTop, height: 2 * middle - fadeTop };
       state.layoutKey = key;
@@ -564,10 +581,12 @@
     moveFeed(p);
     drawFeed(p);
     fadeEdges(p);
+    const top = feedLayout(p).controlsTop;
     if (state.open) {
-      drawQuestion(p, feedLayout(p).controlsTop);
+      drawQuestionBackdrop(p, top);
+      drawQuestion(p, top);
     } else {
-      drawAddButton(p, feedLayout(p).controlsTop);
+      drawAddButton(p, top);
     }
   }
 
@@ -582,9 +601,6 @@
     p.resizeCanvas(width, Math.ceil(layout.height), true);
     p.canvas.style.top = `${-layout.bleed}px`;
     container.style.marginBottom = `${-layout.bleed}px`;
-    const controlsTop = p.canvas.getBoundingClientRect().top + layout.controlsTop;
-    const titleBottom = header.querySelector("h1").getBoundingClientRect().bottom;
-    header.classList.toggle("editing-filter", state.open && controlsTop < titleBottom + GAP);
   }
 
   function hitAt(event, canvas) {

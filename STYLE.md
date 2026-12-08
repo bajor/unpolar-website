@@ -92,9 +92,10 @@ solid cover under the controls. Half a card is cropped from each end of the
 expanded window, bringing the App Store section closer without moving the
 middle or the controls. This decoration does not change filtering
 opacity or status. The middle keeps its shipped page position as the window
-extends above and below it. On narrow screens the open editor uses the
-headline's space while keeping the headline's layout height, so the middle
-does not move and three complete cards still fit below the controls.
+extends above and below it. The editor starts below the visible headline at
+the Add filter position. Wrapped questions grow downward over the upper posts
+when needed, on a paper background with a soft lower edge. The viewing window
+and its middle stay fixed as questions change.
 The picker ticks on by itself every 3.2 s, and after the last
 post comes the first again, about a minute a round. A drag moves the rows
 with the finger and, let go, flings on as far as its speed takes it in 0.25 s,
