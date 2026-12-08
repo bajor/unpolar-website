@@ -29,6 +29,7 @@
   const CONTROL_HALO = 4; // paper behind control glyphs over the fading feed
   const FADED_TEXT = 0.75; // share of a dimmed post's text that fades
   const RIPPLE_MS = 1600;
+  const RIPPLE_SPREAD = 10;
   const STEP_MS = 3200; // the feed moves on one row by itself this often
   const SNAP_MS = 200; // once the wheel has stopped this long, the nearest row moves to the middle
   const FLING_MS = 250; // a released drag goes on as far as its speed takes it in this time
@@ -140,8 +141,8 @@
     return reduceMotion.matches ? 1 : EASE;
   }
 
-  function pillHeight() {
-    return theme.note * PILL;
+  function pillHeight(size = theme.note) {
+    return size * PILL;
   }
 
   // Actions.
@@ -264,15 +265,15 @@
     return [...lines, line];
   }
 
-  function pillWidth(p, label) {
-    p.textSize(theme.note);
+  function pillWidth(p, label, size = theme.note) {
+    p.textSize(size);
     p.textStyle(p.BOLD);
-    return p.textWidth(label) + pillHeight();
+    return p.textWidth(label) + pillHeight(size);
   }
 
-  function pill(p, label, x, y, filled, action) {
-    const width = pillWidth(p, label);
-    const height = pillHeight();
+  function pill(p, label, x, y, filled, action, size = theme.note) {
+    const width = pillWidth(p, label, size);
+    const height = pillHeight(size);
     p.strokeWeight(1.5);
     p.stroke(theme.accent);
     p.fill(filled ? theme.accent : theme.paper);
@@ -287,16 +288,16 @@
   }
 
   function drawAddButton(p, top) {
-    const height = pillHeight();
+    const height = pillHeight(theme.text);
     const phase = reduceMotion.matches ? 1 : (p.millis() % RIPPLE_MS) / RIPPLE_MS;
-    const grow = phase * 7;
-    const width = pillWidth(p, "+ Add filter");
+    const grow = phase * RIPPLE_SPREAD;
+    const width = pillWidth(p, "+ Add filter", theme.text);
     p.noFill();
-    p.strokeWeight(1.5);
+    p.strokeWeight(2);
     p.stroke(tint(p, theme.accent, 160 * (1 - phase)));
     p.rect(PAD - grow, top - grow, width + 2 * grow, height + 2 * grow, height / 2 + grow);
-    pill(p, "+ Add filter", PAD, top, true, () => nextQuestion(p));
-    const hint = "Ask every post a question of your own.";
+    pill(p, "+ Add filter", PAD, top, true, () => nextQuestion(p), theme.text);
+    const hint = "Try it out.";
     p.textSize(theme.note);
     p.textStyle(p.NORMAL);
     p.stroke(theme.paper);
