@@ -106,9 +106,9 @@ test("given a revealed post, editing the threshold clears the old reveal overrid
   await outcome(page, "@krill_kitchen", "Dim 88% / 80% · dimmed");
   await tap(page, "@krill_kitchen");
   await outcome(page, "@krill_kitchen", "Dim 88% / 80% · shown");
-  await tap(page, "+");
+  await key(page, "]");
   await outcome(page, "@krill_kitchen", "Dim 88% / 85% · dimmed");
-  await tap(page, "+");
+  await key(page, "]");
   await outcome(page, "@krill_kitchen", "Dim 88% / 90% · kept");
 });
 
@@ -138,14 +138,25 @@ test("given automatic animation and carousel wrap, decisions never interpolate o
   expect(Math.abs(next[0].y - rows[0].y)).toBeLessThan(1);
 });
 
-test("given threshold help open, the explanation and post verdict fit on mobile", async ({ page }, testInfo) => {
-  await configure(page, 2, 6);
-  await advance(page, 11);
-  await tap(page, "(i)");
-  const help = (await drawing(page)).map(({ text }) => text).join(" ");
-  expect(help).toContain("greater than the threshold, not equal");
-  await outcome(page, "@berry_picker", "Dim 98% / 80% · dimmed");
-  await page.screenshot({ path: testInfo.outputPath("threshold-help.png"), fullPage: true });
+test("given each question, the threshold hint appears without adjustment or help buttons", async ({ page }, testInfo) => {
+  for (let question = 0; question < ANSWERS.length; question += 1) {
+    await configure(page, question, 1);
+    const labels = (await drawing(page)).map(({ text }) => text);
+    expect(labels).toContain("Dim > 80%");
+    for (const button of ["+", "−", "(i)"]) expect(labels).not.toContain(button);
+  }
+  await page.screenshot({ path: testInfo.outputPath("compact-threshold.png"), fullPage: true });
+});
+
+test("given a question change before repaint, stale answer clicks cannot corrupt the new filter", async ({ page }) => {
+  await key(page, "Enter");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  await tap(page, "yes");
+  await tap(page, "invites debate");
+  const [author, distributions] = POSTS[0];
+  const total = distributions[2][0] + distributions[2][1];
+  await outcome(page, author, `Dim ${total}% / 80% · dimmed`);
 });
 
 test("given a revealed post, mobile reflow preserves its filtering decision", async ({ page }, testInfo) => {

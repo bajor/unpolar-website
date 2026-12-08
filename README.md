@@ -69,6 +69,8 @@ capture is enabled here later, call its hooks from `.githooks/`.
 The demo holds complete, made-up answer distributions (integer percentages
 adding to 100). It sums the selected answers for one question and dims only
 above the editable threshold, initially 80%, in 5-point steps from 5 to 95%.
+The compact threshold label has no adjustment or help buttons; [ and ]
+still adjust the threshold with a keyboard.
 The highest-answer label is not the dim total. Every question keeps a dim
 and a non-dim answer. A real filter edit clears manual reveal; navigation
 and viewport changes preserve it. Only a filtered, unrevealed post fades:

@@ -103,8 +103,9 @@ It reads its colours, the font and the sizes `--size-text` and `--size-note`
 from the tokens (`site/tokens.js`), so it follows them and dark mode.
 The canvas may grow at narrow widths so the wrapped controls and one whole
 post, including its confidence and status lines, fit. The selected answers'
-summed probability must be greater than the visible threshold; (i) explains
-the rule. A filter edit clears reveal overrides, but moving or resizing does
+summed probability must be greater than the visible threshold. A compact
+label shows it, with no adjustment or help buttons. The [ and ] keyboard
+shortcuts still adjust it. A filter edit clears reveal overrides, but moving or resizing does
 not. `tests/browser/` verifies real rendering in Chromium and mobile WebKit.
 
 **The progress bar** (`site/progress.js`, on p5.js) runs along the top of the

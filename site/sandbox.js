@@ -38,9 +38,6 @@
   const KEYS = { y: "yes", n: "no" };
   const CHOICE_KEYS = ["1", "2", "3"];
   const DIM_IF = "Dim if:";
-  const FILTER_INFO = "Add the probabilities of the selected dim answers. Dim only when their sum "
-    + "is greater than the threshold, not equal. Keep at least one dim and one non-dim answer. "
-    + "Tap a dimmed post to reveal it until the filter changes. These are made-up predictions, not facts.";
   const INVITES_DEBATE = "invites debate";
   const SHUTS_IT_DOWN = "shuts it down";
   const NO_DISPUTE = "no dispute";
@@ -95,7 +92,7 @@
   const LABEL = "A sketch of unpolar with made-up posts that move on by themselves. Press Enter to "
     + "add a filter or change its question. Press 1, 2 or 3 to toggle answers in order, or Y or N for "
     + "yes or no. Use the up and down arrows to move through posts, and Escape to remove the filter. "
-    + "Click a dimmed post to show it. Use [ and ] to adjust the dim-total threshold, and I for help. "
+    + "Click a dimmed post to show it. Use [ and ] to adjust the dim-total threshold. "
     + "Keep at least one dim answer and one non-dim answer.";
 
   const container = document.getElementById("sandbox");
@@ -109,7 +106,6 @@
     typingStart: 0,
     selected: new Set(),
     threshold: DEFAULT_THRESHOLD,
-    info: false,
     posts: POSTS.map((post) => ({ ...post, revealed: false })),
     hits: [],
     // The row in the middle, in rows: row k shows post k modulo the posts, so
@@ -158,7 +154,6 @@
     state.typingStart = p.millis();
     state.selected = new Set([QUESTIONS[question].dim]);
     state.threshold = DEFAULT_THRESHOLD;
-    state.info = false;
     resetReveals();
     fitCanvas(p);
   }
@@ -170,7 +165,6 @@
   function removeFilter(p) {
     state.open = false;
     state.selected.clear();
-    state.info = false;
     resetReveals();
     fitCanvas(p);
   }
@@ -180,10 +174,10 @@
   }
 
   function toggle(p, answer) {
-    if (!state.open || !questionShown(p)) {
+    const answers = QUESTIONS[state.question].answers;
+    if (!state.open || !questionShown(p) || !answers.includes(answer)) {
       return;
     }
-    const answers = QUESTIONS[state.question].answers;
     if (answers.length === 2) {
       if (state.selected.has(answer)) return;
       state.selected = new Set([answer]);
@@ -203,12 +197,6 @@
     if (next === state.threshold) return;
     state.threshold = next;
     resetReveals();
-  }
-
-  function toggleInfo(p) {
-    if (!state.open || !questionShown(p)) return;
-    state.info = !state.info;
-    fitCanvas(p);
   }
 
   function dimTotal(post) {
@@ -350,9 +338,7 @@
       const lines = questionLines(p, text).length;
       return lines * theme.text * LINE + PAD / 2 + choiceLayout(p, answers).at(-1).y + pillHeight();
     }));
-    p.textSize(theme.note);
-    const info = state.info ? GAP + wrap(p, FILTER_INFO, p.width - 2 * PAD).length * theme.note * LINE : 0;
-    return questions + GAP + pillHeight() + info;
+    return questions + GAP + pillHeight();
   }
 
   function drawQuestion(p) {
@@ -401,23 +387,12 @@
   }
 
   function drawThreshold(p, top) {
-    const controls = [["−", () => adjustThreshold(p, -THRESHOLD_STEP)],
-      ["+", () => adjustThreshold(p, THRESHOLD_STEP)], ["(i)", () => toggleInfo(p)]];
-    let x = p.width - PAD - controls.reduce((sum, [label]) => sum + pillWidth(p, label), 0) - 2 * GAP;
     p.noStroke();
     p.fill(theme.muted);
+    p.textStyle(p.NORMAL);
     p.textAlign(p.LEFT, p.CENTER);
     p.text(`Dim > ${state.threshold}%`, PAD, top + pillHeight() / 2);
     p.textAlign(p.LEFT, p.TOP);
-    for (const [label, action] of controls) {
-      pill(p, label, x, top, label === "(i)" && state.info, action);
-      x += pillWidth(p, label) + GAP;
-    }
-    if (state.info) {
-      p.fill(theme.muted);
-      wrap(p, FILTER_INFO, p.width - 2 * PAD).forEach((line, index) =>
-        p.text(line, PAD, top + pillHeight() + GAP + index * theme.note * LINE));
-    }
   }
 
   function frost(p, dim, box) {
@@ -466,7 +441,7 @@
   // as tall as the longest post, the bar's lower edge and the window's middle.
   // Measured again when the canvas or the text size changes.
   function feedLayout(p) {
-    const key = `${p.width} ${p.height} ${theme.note} ${state.info}`;
+    const key = `${p.width} ${p.height} ${theme.note}`;
     if (state.layoutKey !== key) {
       const edge = PAD + barHeight(p) + PAD / 2;
       p.textSize(theme.note);
@@ -553,6 +528,7 @@
   // Input and lifecycle.
 
   function fitCanvas(p) {
+    state.hits = [];
     const width = container.clientWidth;
     const minimum = parseFloat(getComputedStyle(container).minHeight);
     p.resizeCanvas(width, minimum, true);
@@ -581,8 +557,6 @@
       removeFilter(p);
     } else if (event.key === "[" || event.key === "]") {
       adjustThreshold(p, event.key === "[" ? -THRESHOLD_STEP : THRESHOLD_STEP);
-    } else if (key === "i") {
-      toggleInfo(p);
     } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       tick(p, event.key === "ArrowDown" ? 1 : -1);
     } else if (answers.includes(answer)) {
