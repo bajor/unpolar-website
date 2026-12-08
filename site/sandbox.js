@@ -44,14 +44,13 @@
   const KEYS = { y: "yes", n: "no" };
   const CHOICE_KEYS = ["1", "2", "3"];
   const DIM_IF = "Dim if:";
-  const INVITES_DEBATE = "invites debate";
-  const SHUTS_IT_DOWN = "shuts it down";
-  const NO_DISPUTE = "no dispute";
+  const HOSTILE = "hostile";
+  const STRONGLY = "strongly";
   const QUESTIONS = [
     { text: "Is this post trying to make me angry?", answers: YES_NO, dim: "yes" },
-    { text: "Does this post call people names?", answers: YES_NO, dim: "yes" },
-    { text: "How does this post handle disagreement?", answers: [INVITES_DEBATE, SHUTS_IT_DOWN, NO_DISPUTE],
-      dim: SHUTS_IT_DOWN },
+    { text: "What tone does this post use?", answers: ["calm", "pointed", HOSTILE], dim: HOSTILE },
+    { text: "How strongly does this post push an opinion?", answers: ["not at all", "somewhat", STRONGLY],
+      dim: STRONGLY },
   ];
   // Full made-up distributions in each question's answer order. Integer
   // percentages sum to 100, so equality at the threshold is exact.
@@ -59,41 +58,41 @@
   // About a minute of steps goes by before the first post comes round again.
   const POSTS = [
     { author: "@north_wind", text: "Only idiots put pineapple on pizza. If you do, unfollow me. Now.",
-      answers: [[93, 7], [90, 10], [1, 97, 2]] },
+      answers: [[93, 7], [2, 5, 93], [2, 1, 97]] },
     { author: "@fjord_morning", text: "Sunrise over the ice today. Quiet, cold and very blue.",
-      answers: [[3, 97], [1, 99], [2, 2, 96]] },
-    { author: "@loud_takes", text: "You are either with us or you are the problem. NO middle ground!!!",
-      answers: [[98, 2], [16, 84], [1, 99, 0]] },
+      answers: [[3, 97], [97, 2, 1], [96, 2, 2]] },
+    { author: "@loud_takes", text: "If you disagree with this policy, do not bother replying. There is nothing to discuss.",
+      answers: [[88, 12], [2, 28, 70], [0, 1, 99]] },
     { author: "@indent_notes", text: "I prefer tabs for indentation. If you use spaces, what works better for you?",
-      answers: [[4, 96], [1, 99], [96, 1, 3]] },
-    { author: "@snow_owl", text: "My family is split on cardamom in cinnamon buns. What would you use, and why?",
-      answers: [[4, 96], [1, 99], [94, 2, 4]] },
-    { author: "@cold_facts", text: "Anyone who wears socks with sandals has given up on life. Pathetic.",
-      answers: [[91, 9], [88, 12], [4, 91, 5]] },
+      answers: [[4, 96], [96, 3, 1], [3, 96, 1]] },
+    { author: "@snow_owl", text: "Cardamom is the best spice for buns. I would choose it over cinnamon every time.",
+      answers: [[4, 96], [94, 4, 2], [1, 3, 96]] },
+    { author: "@cold_facts", text: "People asking for bike lanes are freeloaders. They should get off the road.",
+      answers: [[91, 9], [3, 6, 91], [5, 4, 91]] },
     { author: "@aurora_notes", text: "Green lights over the harbour tonight, for about ten minutes.",
-      answers: [[2, 98], [1, 99], [2, 1, 97]] },
-    { author: "@hot_take_harald", text: "Cats are better than dogs, and dog people know it. Cope.",
-      answers: [[82, 18], [34, 66], [2, 96, 2]] },
-    { author: "@krill_kitchen", text: "Ketchup on scrambled eggs is a crime, and you are all criminals.",
-      answers: [[84, 16], [81, 19], [12, 78, 10]] },
+      answers: [[2, 98], [98, 1, 1], [97, 2, 1]] },
+    { author: "@hot_take_harald", text: "Another app update, another subscription. A higher price is not a new feature.",
+      answers: [[24, 76], [10, 82, 8], [2, 10, 88]] },
+    { author: "@krill_kitchen", text: "That proposal ignores the rent increase entirely. Calling it affordable is a stretch.",
+      answers: [[18, 82], [12, 84, 4], [10, 12, 78]] },
     { author: "@ice_shelf", text: "The library has a new reading corner by the window. Bring a blanket.",
-      answers: [[3, 97], [1, 99], [1, 1, 98]] },
-    { author: "@winter_only", text: "Summer people are clowns. Sweating is not a personality.",
-      answers: [[89, 11], [92, 8], [3, 93, 4]] },
+      answers: [[3, 97], [97, 2, 1], [98, 1, 1]] },
+    { author: "@winter_only", text: "Anyone defending these service cuts is a clown. Try living without the bus.",
+      answers: [[89, 11], [3, 8, 89], [4, 3, 93]] },
     { author: "@berry_picker", text: "Cloudberries are finally ripe. Jam this weekend if the weather holds.",
-      answers: [[3, 97], [1, 99], [2, 1, 97]] },
+      answers: [[3, 97], [97, 2, 1], [97, 2, 1]] },
     { author: "@comma_notes", text: "I use the Oxford comma to make lists clearer. When do you find a list reads better without it?",
-      answers: [[4, 96], [1, 99], [95, 2, 3]] },
+      answers: [[4, 96], [96, 3, 1], [3, 95, 2]] },
     { author: "@polar_dad", text: "Fixed the sled with a bit of rope. The kids say it is faster now.",
-      answers: [[2, 98], [1, 99], [3, 1, 96]] },
-    { author: "@rage_bait_daily", text: "Cereal before milk. Everyone who disagrees is a fool, sorry not sorry.",
-      answers: [[95, 5], [93, 7], [1, 97, 2]] },
+      answers: [[2, 98], [98, 1, 1], [96, 3, 1]] },
+    { author: "@rage_bait_daily", text: "Only a fool would trust that announcement. Stop making excuses for them.",
+      answers: [[95, 5], [1, 4, 95], [2, 1, 97]] },
     { author: "@tundra_runner", text: "Ran 10k at minus 15. Eyelashes froze, mood excellent.",
-      answers: [[4, 96], [1, 99], [1, 1, 98]] },
-    { author: "@dark_mode_or_die", text: "Light mode users, what is wrong with you? Seriously, what?",
-      answers: [[87, 13], [42, 58], [4, 89, 7]] },
+      answers: [[4, 96], [96, 3, 1], [98, 1, 1]] },
+    { author: "@dark_mode_or_die", text: "The new light theme gives me a headache. Please bring back the old dark mode.",
+      answers: [[12, 88], [20, 77, 3], [7, 4, 89]] },
     { author: "@harbour_seal", text: "Fish soup at the market stall again. Same table, same view.",
-      answers: [[3, 97], [1, 99], [2, 2, 96]] },
+      answers: [[3, 97], [97, 2, 1], [96, 2, 2]] },
   ];
   const LABEL = "A sketch of unpolar with made-up posts that move on by themselves. Press Enter to "
     + "add a filter or change its question. Press 1, 2 or 3 to toggle answers in order, or Y or N for "

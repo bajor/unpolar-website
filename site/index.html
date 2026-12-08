@@ -37,11 +37,15 @@
   Mac, iPhone and iPad. You ask a question in your own words, a small model on
   your device asks it of every post, and unpolar dims the posts you chose to
   see less of. The authors do not decide what you see.</p>
+  <p><strong>Your posts stay on your device.</strong> In the planned first
+  release, the model runs locally. We collect no user data and send none to
+  our servers or anyone else's. No account, analytics or telemetry.</p>
   <p class="status"><strong>Status, 1 December 2026:</strong> unpolar is being
   designed. The architecture is under review and there is no app to download
   yet. This page describes the planned first release.</p>
   <nav aria-label="Sections">
     <a href="#how-it-works">How it works</a>
+    <a href="#privacy">Privacy</a>
     <a href="#code">Code</a>
     <a href="#licenses">Licenses</a>
   </nav>
@@ -55,10 +59,12 @@
     for each site, and you can switch any site off.</li>
     <li><strong>Write a filter.</strong> A filter is a question in your words,
     two to five answers, the answers that dim a post, and how sure the model
-    must be. Try “How does this post handle disagreement?” in the demo above.
-    The answers are “invites debate”, “shuts it down”, and “no dispute”. Select
-    “shuts it down” and “no dispute” to dim when their probabilities add up
-    to more than the threshold (80% by default). The small label shows the
+    must be. Try “What tone does this post use?” in the demo above: “calm”,
+    “pointed”, or “hostile”. Or try “How strongly does this post push an
+    opinion?”: “not at all”, “somewhat”, or “strongly”. “Is this post trying to
+    make me angry?” has yes/no answers. Select “somewhat” and “strongly” to dim
+    when their probabilities add up to more than the threshold (80% by
+    default). The small label shows the
     current threshold; use [ and ] to adjust it with a keyboard.
     Moving a post never changes its filtering state.
     unpolar starts with no filter. You can edit the example templates. The
@@ -74,6 +80,27 @@
   <h3>Models run on your device</h3>
   <p>A Mac runs <a href="https://huggingface.co/Remek/basal-omni-pico">basal-omni-pico</a>.
   An iPhone or iPad runs pico-t, a smaller model derived from it.</p>
+</section>
+
+<section id="privacy">
+  <h2>Privacy</h2>
+  <p><strong>Local filtering needs no data collection.</strong> The planned
+  first release and free app process posts on your device, without keeping
+  a collection of what you read. Your posts and filters are not sent to us
+  or another service for classification. We receive no user data: no
+  analytics, telemetry or crash content.</p>
+  <h3>Future Premium training is optional</h3>
+  <p>A future Premium option may collect examples and send selected data to
+  us to train your personal model. This is planned for R2 or later, after
+  June 2027, with no promise of delivery in R2. Collection requires active
+  Premium access and your separate, explicit consent; paying does not enable
+  it. You must also preview and explicitly confirm each transfer, including
+  its destination. Consent to collect is not consent to send.</p>
+  <p>You will be able to stop collection and view or delete collected data,
+  even after Premium expires. Filtering will still run on your device and
+  remain free without collection or training.</p>
+  <p>This website's demo also runs locally, using only made-up posts and
+  answers. It sends no demo interactions to us and uses no analytics.</p>
 </section>
 
 <section id="code">
@@ -97,8 +124,8 @@
   <h2>Licenses</h2>
   <p>All unpolar code and documentation is licensed under
   <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache-2.0</a>, except
-  a planned paid Premium training service, which will be closed. The app is
-  free and complete without it.</p>
+  planned paid Premium collection and training features, which will be
+  closed. The app is free and complete without them.</p>
   <p>basal-omni-pico is Apache-2.0 and is a fine-tune of
   <a href="https://huggingface.co/Qwen/Qwen3.5-0.8B-Base">Qwen3.5-0.8B-Base</a>
   (Apache-2.0). pico-t inherits Apache-2.0 and will be published on Hugging

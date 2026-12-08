@@ -1,4 +1,5 @@
 const { expect } = require("@playwright/test");
+const { ANSWERS } = require("./cases");
 
 // Observe real Canvas2D rendering, including final pixels. Never replace the
 // renderer, expose the sketch's state, or call its private policy functions.
@@ -47,8 +48,9 @@ async function post(page, author) {
   return rows.slice(first, last < 0 ? undefined : last);
 }
 
-async function tap(page, label) {
-  const item = (await drawing(page)).find(({ text }) => text === label);
+async function tap(page, label, author) {
+  const rows = author ? await post(page, author) : await drawing(page);
+  const item = rows.find(({ text }) => text === label);
   expect(item, `Rendered control ${label}`).toBeTruthy();
   const box = await page.locator("#sandbox canvas").boundingBox();
   const x = box.x + item.x + item.width / 2;
@@ -85,7 +87,7 @@ async function contrast(page, line) {
 async function configure(page, question, mask) {
   await key(page, "Escape");
   for (let at = 0; at <= question; at += 1) await key(page, "Enter");
-  const answers = question === 2 ? ["invites debate", "shuts it down", "no dispute"] : ["yes", "no"];
+  const answers = ANSWERS[question];
   const paper = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--color-paper").trim());
   const selected = new Set((await drawing(page)).filter(({ text, fill }) => answers.includes(text) && fill === paper)
     .map(({ text }) => answers.indexOf(text)));

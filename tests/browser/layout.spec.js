@@ -120,7 +120,7 @@ test("given touch or pointer input on the enlarged canvas, focus and row selecti
   await page.locator("#sandbox canvas").evaluate((canvas) => canvas.blur());
   await tap(page, "+ Add filter");
   // The editor can cover this post's author; its visible status remains tappable.
-  await tap(page, (await post(page, "@harbour_seal")).at(-1).text);
+  await tap(page, (await post(page, "@harbour_seal")).at(-1).text, "@harbour_seal");
   expect((await geometry(page, "@harbour_seal")).axis).toBeCloseTo(before.axis, 1);
   await shift(page, 0.35);
   await frame(page, 250);
@@ -134,15 +134,18 @@ test("given touch or pointer input on the enlarged canvas, focus and row selecti
 test("given wrapped filter questions, the headline stays visible and questions grow downward from one anchor", async ({ page }, testInfo) => {
   const title = page.getByRole("heading", { level: 1 });
   const original = await title.boundingBox();
-  const questions = ["Is this post trying to make me angry?", "Does this post call people names?",
-    "How does this post handle disagreement?"];
+  const questions = ["Is this post trying to make me angry?", "What tone does this post use?",
+    "How strongly does this post push an opinion?"];
   const tops = [];
   for (const [question, text] of questions.entries()) {
     await configure(page, question, 1);
     await expect(title).toHaveCSS("opacity", "1");
     expect(await title.boundingBox()).toEqual(original);
     const box = await page.locator("#sandbox canvas").boundingBox();
-    const lines = (await drawing(page)).filter(({ text: part }) => part && text.includes(part));
+    const rendered = await drawing(page);
+    const choices = rendered.findIndex(({ text }) => text === "Dim if:");
+    expect(choices).toBeGreaterThanOrEqual(0);
+    const lines = rendered.slice(0, choices).filter(({ text: part }) => part && text.includes(part));
     expect(lines.map(({ text }) => text).join(" ")).toBe(text);
     const ys = lines.map(({ y }) => box.y + y);
     expect(Math.min(...ys)).toBeGreaterThan(original.y + original.height);

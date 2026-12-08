@@ -83,8 +83,11 @@ Questions start below the visible headline and wrap downward. On narrow
 screens the editor can cover upper posts; changing questions keeps the
 viewing window and middle axis fixed. Covered post portions ignore taps.
 
-The regression suite pins the reported berry, krill and comma cases, all
-10 valid category subsets across all three questions and all 18 posts,
+The questions cover anger (yes/no), tone (calm, pointed, hostile), and
+opinion strength (not at all, somewhat, strongly). Calm posts can express strong
+opinions; pointed criticism need not try to provoke anger.
+The regression suite pins the berry, krill and comma cases, all
+14 valid category subsets across all three questions and all 18 posts,
 and the 6 invalid empty/full subsets. It drives actual controls, observes
 native Canvas2D text/alpha and final glyph pixels, and checks status labels
 at the centre and during movement in both directions. It also checks the
