@@ -671,6 +671,8 @@
 
   function listenPointer(p, canvas) {
     canvas.addEventListener("pointerdown", (event) => {
+      // Browsers can retain :focus-visible when an already-focused canvas is tapped.
+      canvas.classList.add("pointer-focus");
       if (state.active) canvas.focus({ preventScroll: true });
       startDrag(event);
       canvas.setPointerCapture(event.pointerId);
@@ -710,13 +712,17 @@
     // The sticky header never leaves the window, so the browser does not scroll
     // to a faded or covered sketch that takes focus; the sketch does.
     canvas.addEventListener("focus", () => {
-      if (!canvas.matches(":focus-visible")) return;
+      if (canvas.classList.contains("pointer-focus") || !canvas.matches(":focus-visible")) return;
       requestAnimationFrame(() => {
         scrollTo({ top: 0 });
         pauseWhenHidden(p);
       });
     });
-    canvas.addEventListener("keydown", (event) => onKey(p, event));
+    canvas.addEventListener("blur", () => canvas.classList.remove("pointer-focus"));
+    canvas.addEventListener("keydown", (event) => {
+      canvas.classList.remove("pointer-focus");
+      onKey(p, event);
+    });
     darkMode.addEventListener("change", () => { theme = readTheme(); });
     // The fade follows the scroll only once the browser updates its animations,
     // after the scroll event and before the next animation frame.
