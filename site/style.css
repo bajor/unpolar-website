@@ -159,7 +159,7 @@ h1 {
   cursor: pointer;
 }
 
-/* The shipped minimum anchors the middle; the canvas extends around it. */
+/* Minimum viewing height; the sketch grows symmetrically for wrapped controls. */
 .sandbox {
   margin-top: 1.5rem;
   min-height: 22rem;
