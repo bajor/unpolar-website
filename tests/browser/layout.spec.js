@@ -1,15 +1,6 @@
 const { test, expect } = require("@playwright/test");
 const { open, frame, key, drawing, post, tap, configure, shift } = require("./canvas");
 
-// Page coordinates measured on the shipped 6414397 layout. Enlarging the
-// viewing area must not move this axis, including on the smallest WebKit.
-const SHIPPED_AXIS = {
-  chromium: 348.790625,
-  "mobile-webkit": 422.18125,
-  "small-webkit-dark": 441.78125,
-};
-const EXPANDED_HEIGHT = { chromium: 471, "mobile-webkit": 544, "small-webkit-dark": 740 };
-
 async function geometry(page, author = "@north_wind") {
   const box = await page.locator("#sandbox canvas").boundingBox();
   const north = (await post(page, author))[0];
@@ -17,7 +8,8 @@ async function geometry(page, author = "@north_wind") {
     canvas.drawn.filter(({ text }) => text.startsWith("@")));
   const pitch = authors[1].y - authors[0].y;
   const row = pitch - 8;
-  return { box, pitch, row, middle: north.y - 12 + row / 2,
+  const centred = authors.filter(({ y }) => Math.abs(y - 12 + row / 2 - box.height / 2) < 0.5).length;
+  return { box, pitch, row, centred, middle: north.y - 12 + row / 2,
     axis: box.y + north.y - 12 + row / 2 };
 }
 
@@ -33,6 +25,11 @@ async function installMaskProbe(page) {
       const before = this.getImageData(0, 0, width, height).data;
       const result = fill.apply(this, args);
       const after = this.getImageData(0, 0, width, height).data;
+      // Above the editor text, where an opaque panel would hide the feed.
+      const scale = width / this.canvas.clientWidth;
+      const probe = { x: Math.floor(2 * scale), y: Math.floor(6 * scale) };
+      const at = (probe.y * width + probe.x) * 4;
+      this.canvas.overlayProbe = { ...probe, pixel: Array.from(after.slice(at, at + 4)) };
       const samples = [];
       for (let y = 0; y < height; y += 1) {
         let strongest = (y * width) * 4 + 3;
@@ -60,15 +57,15 @@ async function observeMask(page) {
 
 test.beforeEach(async ({ page }) => open(page));
 
-test("given half-card trims at both ends, opening every question and resetting keeps the shipped middle axis", async ({ page }, testInfo) => {
+test("given every question and reset, exactly one post stays at the canvas centre", async ({ page }, testInfo) => {
   const before = await geometry(page);
-  expect(before.axis).toBeCloseTo(SHIPPED_AXIS[testInfo.project.name], 1);
-  expect(Math.abs(EXPANDED_HEIGHT[testInfo.project.name] - before.box.height - before.row / 2),
-    "The lower edge moves up by half a card, exposing more of the App Store section").toBeLessThan(1);
+  expect(before.axis).toBeCloseTo(before.box.y + before.box.height / 2, 5);
+  expect(before.centred).toBe(1);
   for (let question = 0; question < 3; question += 1) {
     await configure(page, question, 1);
     const current = await geometry(page);
     expect(current.axis).toBeCloseTo(before.axis, 1);
+    expect(current.centred).toBe(1);
     expect(current.pitch).toBeCloseTo(before.pitch, 5);
     expect(current.box).toEqual(before.box);
     expect(await page.evaluate(() => scrollY)).toBe(0);
@@ -76,33 +73,46 @@ test("given half-card trims at both ends, opening every question and resetting k
   await key(page, "Escape");
   expect((await geometry(page)).axis).toBeCloseTo(before.axis, 1);
   await page.locator("#sandbox canvas").evaluate((canvas) => canvas.blur());
-  await page.screenshot({ path: testInfo.outputPath("three-posts-soft-edges.png"), fullPage: true });
+  await page.screenshot({ path: testInfo.outputPath("one-centred-post.png"), fullPage: true });
 });
 
-test("given three complete central posts, only the outer rows receive a long symmetric soft fade", async ({ page }) => {
+test("given viewport reflow, one post remains at the geometric centre", async ({ page }) => {
+  await configure(page, 2, 1);
+  for (const width of [320, 768, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect.poll(async () => {
+      await frame(page);
+      const current = await geometry(page);
+      const fits = await page.locator("#sandbox canvas").evaluate((canvas) =>
+        canvas.clientWidth === canvas.parentElement.clientWidth);
+      return fits && current.centred === 1 && Math.abs(current.middle - current.box.height / 2) < 0.01;
+    }).toBe(true);
+  }
+});
+
+test("given one clear central card, its neighbours fade equally above and below", async ({ page }) => {
   await installMaskProbe(page);
   for (const question of [-1, 0, 1, 2]) {
     if (question >= 0) await configure(page, question, 1);
     const { box, pitch, row, middle } = await geometry(page);
-    const top = middle - pitch - row / 2;
-    const bottom = middle + pitch + row / 2;
-    const trim = row / 2;
-    const fadeLength = top - trim;
+    const top = middle - row / 2;
+    const bottom = middle + row / 2;
+    const fadeLength = top;
     const samples = await observeMask(page);
     const clear = samples.filter(({ y }) => y >= top && y <= bottom);
-    expect(clear.length).toBeGreaterThan(row * 2);
-    expect(Math.min(...clear.map(({ alpha }) => alpha)), "All three complete cards retain their original pixels").toBe(1);
-    expect(Math.max(...samples.filter(({ y }) => y < trim - 1).map(({ alpha }) => alpha)),
-      "Half a card is cropped from the upper edge before controls are drawn").toBe(0);
-    expect(fadeLength, "A soft fade remains beyond the three clear cards").toBeGreaterThanOrEqual(pitch / 2 - 1);
-    expect(box.height - bottom).toBeGreaterThanOrEqual(pitch / 2 - 1);
+    expect(clear.length).toBeGreaterThan(row - 4);
+    expect(Math.min(...clear.map(({ alpha }) => alpha)), "The central card retains its original pixels").toBe(1);
+    expect(fadeLength).toBeGreaterThan(pitch / 2);
+    expect(box.height - bottom).toBeCloseTo(fadeLength, 5);
     const solid = samples.filter(({ source }) => source >= 30);
     const nearest = (y) => solid.reduce((best, sample) =>
       Math.abs(sample.y - y) < Math.abs(best.y - y) ? sample : best);
-    expect(nearest(trim + fadeLength / 2).alpha, "Posts remain faintly visible midway through the fade").toBeGreaterThan(0.1);
-    expect(nearest(trim + fadeLength / 2).alpha).toBeLessThan(0.4);
-    expect(nearest(trim + fadeLength / 4).alpha).toBeLessThan(0.1);
-    expect(nearest(trim + 3 * fadeLength / 4).alpha).toBeGreaterThan(0.6);
+    expect(nearest(middle - pitch).alpha, "The upper neighbour is faded").toBeLessThan(0.9);
+    expect(nearest(middle + pitch).alpha, "The lower neighbour is faded").toBeLessThan(0.9);
+    expect(nearest(fadeLength / 2).alpha, "Posts remain faintly visible midway through the fade").toBeGreaterThan(0.1);
+    expect(nearest(fadeLength / 2).alpha).toBeLessThan(0.4);
+    expect(nearest(fadeLength / 4).alpha).toBeLessThan(0.1);
+    expect(nearest(3 * fadeLength / 4).alpha).toBeGreaterThan(0.6);
     for (let index = 1; index < solid.length; index += 1) {
       const current = solid[index];
       const previous = solid[index - 1];
@@ -115,17 +125,31 @@ test("given three complete central posts, only the outer rows receive a long sym
   }
 });
 
-test("given touch or pointer input on the enlarged canvas, focus and row selection preserve the middle axis", async ({ page }) => {
+test("given question controls, the overlay adds no panel behind the text", async ({ page }, testInfo) => {
+  await installMaskProbe(page);
+  for (let question = 0; question < 3; question += 1) {
+    await configure(page, question, 1);
+    await observeMask(page);
+    const pixels = await page.locator("#sandbox canvas").evaluate((canvas) => {
+      const { x, y, pixel } = canvas.overlayProbe;
+      return { masked: pixel, final: Array.from(canvas.getContext("2d").getImageData(x, y, 1, 1).data) };
+    });
+    expect(pixels.final).toEqual(pixels.masked);
+    expect(pixels.final[3]).toBeLessThan(255);
+  }
+  await page.screenshot({ path: testInfo.outputPath("transparent-question-overlay.png") });
+});
+
+test("given touch or pointer input, selecting a neighbour places it at the centre", async ({ page }) => {
   const before = await geometry(page);
   await page.locator("#sandbox canvas").evaluate((canvas) => canvas.blur());
   await tap(page, "+ Add filter");
-  // The editor can cover this post's author; its visible status remains tappable.
-  await tap(page, (await post(page, "@harbour_seal")).at(-1).text, "@harbour_seal");
-  expect((await geometry(page, "@harbour_seal")).axis).toBeCloseTo(before.axis, 1);
+  await tap(page, "@fjord_morning");
+  expect((await geometry(page, "@fjord_morning")).axis).toBeCloseTo(before.axis, 1);
   await shift(page, 0.35);
   await frame(page, 250);
-  expect((await geometry(page, "@harbour_seal")).axis).toBeCloseTo(before.axis, 1);
-  await key(page, "ArrowDown");
+  expect((await geometry(page, "@fjord_morning")).axis).toBeCloseTo(before.axis, 1);
+  await key(page, "ArrowUp");
   expect((await geometry(page)).axis).toBeCloseTo(before.axis, 1);
   expect(await page.evaluate(() => scrollY)).toBe(0);
   expect(await page.locator("header").evaluate((header) => Number(getComputedStyle(header).opacity))).toBe(1);

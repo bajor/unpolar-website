@@ -73,15 +73,14 @@ The compact threshold label has no adjustment or help buttons; [ and ]
 still adjust the threshold with a keyboard.
 The highest-answer label is not the dim total. Every question keeps a dim
 and a non-dim answer. A real filter edit clears manual reveal; navigation
-and viewport changes preserve it. Filtering opacity and status do not depend
-on carousel position or movement. Three whole central cards stay outside the
-decorative edge fades. The expanded window is cropped by half a card at each
-end, leaving a soft fade over at least half a row above and below the three
-cards, symmetrically around the shipped middle axis. Controls stay in place;
-the shorter bottom edge exposes more of the App Store section.
-Questions start below the visible headline and wrap downward. On narrow
-screens the editor can cover upper posts; changing questions keeps the
-viewing window and middle axis fixed. Covered post portions ignore taps.
+and viewport changes preserve it. Filter decisions and status do not depend
+on carousel position or movement. One whole card sits at the exact centre
+of the canvas. Neighbouring posts fade symmetrically towards the upper and
+lower edges. The question and answers overlay the upper fade without a
+panel background or text halo. The canvas reserves enough space for every
+question, so switching presets keeps its centre fixed. Questions start
+below the visible headline and wrap downward; their overlay ignores taps
+on the posts beneath it. Exposed neighbouring posts remain tappable.
 
 The questions cover anger (yes/no), tone (calm, pointed, hostile), and
 opinion strength (not at all, somewhat, strongly). Calm posts can express strong
@@ -92,9 +91,9 @@ and the 6 invalid empty/full subsets. It drives actual controls, observes
 native Canvas2D text/alpha and final glyph pixels, and checks status labels
 at the centre and during movement in both directions. It also checks the
 threshold boundary, stale reveal, automatic/wrapped navigation and reflow.
-Layout regressions pin the middle's page coordinates, three unmasked cards,
-the actual pixels of both soft fades, focus without page scrolling, and a
-visible headline above questions that wrap downward.
+Layout regressions check one card at the canvas's geometric centre, the
+actual pixels of both symmetric fades, a transparent question overlay,
+focus without page scrolling, and a visible headline above wrapped questions.
 
 ## Deploy
 

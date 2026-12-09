@@ -1,6 +1,13 @@
 const { test, expect } = require("@playwright/test");
 const { open, frame, key, drawing, post, tap, contrast, configure, opacity, advance, shift, outcome } = require("./canvas");
 const { ANSWERS, POSTS } = require("./cases");
+const MOVEMENT = [0.15, -0.30, 0.15];
+
+async function expectFilteredPixels(page, line, reference, dimmed, message) {
+  const ratio = await contrast(page, line) / reference;
+  expect(ratio, message).toBeLessThan(dimmed ? 0.2 : 1.1);
+  if (!dimmed) expect(ratio, message).toBeGreaterThan(0.9);
+}
 
 test.beforeEach(async ({ page }) => {
   page.browserErrors = [];
@@ -32,7 +39,7 @@ test("given strongly and not at all selected, krill at 0.78 is dimmed by their s
   expect(rows.some(({ text }) => text.includes("dimmed"))).toBe(true);
 });
 
-test("given somewhat unselected, comma stays opaque away from the carousel centre", async ({ page }) => {
+test("given somewhat unselected, comma keeps its filter decision away from the centre", async ({ page }) => {
   await configure(page, 2, 5);
   await advance(page, 12);
   const centre = await post(page, "@comma_notes");
@@ -48,7 +55,13 @@ for (const [question, answers] of ANSWERS.entries()) {
     test.setTimeout(300000);
     const unfiltered = new Map();
     for (const [author] of POSTS) {
-      unfiltered.set(author, await contrast(page, (await post(page, author))[1]));
+      const pixels = [await contrast(page, (await post(page, author))[1])];
+      for (const fraction of MOVEMENT) {
+        await shift(page, fraction);
+        pixels.push(await contrast(page, (await post(page, author))[1]));
+      }
+      unfiltered.set(author, pixels);
+      await frame(page, 250);
       await advance(page, 1);
     }
     for (let mask = 1; mask < 2 ** answers.length - 1; mask += 1) {
@@ -58,12 +71,10 @@ for (const [question, answers] of ANSWERS.entries()) {
         const dimmed = total > 80;
         const label = `Dim ${total}% / 80% · ${dimmed ? "dimmed" : "kept"}`;
         const rows = await outcome(page, author, label);
-        const rendered = await contrast(page, rows[1]);
-        expect(rendered / unfiltered.get(author), `${author}, mask ${mask}: actual glyph pixels`)
-          .toBeLessThan(dimmed ? 0.2 : 1.1);
-        if (!dimmed) expect(rendered / unfiltered.get(author), author).toBeGreaterThan(0.9);
+        const reference = unfiltered.get(author);
+        await expectFilteredPixels(page, rows[1], reference[0], dimmed, `${author}, mask ${mask}: central pixels`);
         let previousY = rows[0].y;
-        for (const fraction of [0.15, -0.30, 0.15]) {
+        for (const [index, fraction] of MOVEMENT.entries()) {
           await shift(page, fraction);
           const moved = await outcome(page, author, label);
           expect((moved[0].y - previousY) * Math.sign(fraction), "Post actually moves in the requested direction")
@@ -71,9 +82,8 @@ for (const [question, answers] of ANSWERS.entries()) {
           previousY = moved[0].y;
           expect(opacity(moved[1]), `${author}, mask ${mask}: opacity while moving`)
             .toBeCloseTo(dimmed ? 0.25 : 1, 2);
-          const ratio = await contrast(page, moved[1]) / rendered;
-          expect(ratio, `${author}: glyph pixels away from centre`).toBeGreaterThan(0.9);
-          expect(ratio, `${author}: glyph pixels away from centre`).toBeLessThan(1.1);
+          await expectFilteredPixels(page, moved[1], reference[index + 1], dimmed,
+            `${author}, mask ${mask}: pixels away from centre`);
         }
         await frame(page, 250);
         await advance(page, 1);

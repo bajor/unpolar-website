@@ -22,11 +22,7 @@
   const RADIUS = 12;
   const LINE = 1.4; // line height, as a multiple of the text size
   const PILL = 2.2; // button height, as a multiple of the note size
-  const VISIBLE_POSTS = 3;
-  const OVERSCAN_ROWS = 1;
-  const EDGE_TRIM_ROWS = 0.5; // crop half a card at each end without moving the axis
   const FADE_STOPS = 32;
-  const CONTROL_HALO = 4; // paper behind control glyphs over the fading feed
   const FADED_TEXT = 0.75; // share of a dimmed post's text that fades
   const RIPPLE_MS = 1600;
   const RIPPLE_SPREAD = 10;
@@ -299,8 +295,7 @@
     const hint = "Try it out.";
     p.textSize(theme.note);
     p.textStyle(p.NORMAL);
-    p.stroke(theme.paper);
-    p.strokeWeight(CONTROL_HALO);
+    p.noStroke();
     p.fill(theme.muted);
     p.textAlign(p.LEFT, p.CENTER);
     if (PAD + width + 2 * GAP + p.textWidth(hint) < p.width - PAD) {
@@ -339,34 +334,15 @@
     });
   }
 
-  // Keep the shipped axis reference; the visible controls are measured separately.
-  function barHeight(p) {
-    const questions = Math.max(...QUESTIONS.map(({ text, answers }) => {
-      const lines = questionLines(p, text).length;
-      return lines * theme.text * LINE + PAD / 2 + choiceLayout(p, answers).at(-1).y + pillHeight();
-    }));
-    return questions + GAP + pillHeight();
-  }
-
-  function controlHeight(p) {
-    const { text, answers } = QUESTIONS[state.question];
+  function controlHeight(p, { text, answers } = QUESTIONS[state.question]) {
     const lines = questionLines(p, text).length;
     const choices = choiceLayout(p, answers, GAP / 2);
     return lines * theme.text * LINE + PAD / 2 + choices.at(-1).y
       + pillHeight() + GAP / 2 + theme.note * LINE;
   }
 
-  function drawQuestionBackdrop(p, top) {
-    const bottom = top + controlHeight(p);
-    const edge = bottom + PAD;
-    const context = p.drawingContext;
-    const fade = context.createLinearGradient(0, bottom, 0, edge);
-    fade.addColorStop(0, theme.paper);
-    fade.addColorStop(1, tint(p, theme.paper, 0).toString());
-    context.save();
-    context.fillStyle = fade;
-    context.fillRect(0, 0, p.width, edge);
-    context.restore();
+  function clipPostHits(p, top) {
+    const edge = top + controlHeight(p) + PAD;
     // Only exposed parts of posts remain tappable below the editor.
     state.hits = state.hits.flatMap((hit) => {
       const y = Math.max(hit.y, edge);
@@ -383,8 +359,7 @@
     let caret = null;
     p.textSize(theme.text);
     p.textStyle(p.BOLD);
-    p.stroke(theme.paper);
-    p.strokeWeight(CONTROL_HALO);
+    p.noStroke();
     p.fill(theme.ink);
     lines.forEach((line, index) => {
       const shown = line.slice(0, Math.max(0, left));
@@ -411,8 +386,7 @@
   function drawChoices(p, answers, top) {
     const choices = choiceLayout(p, answers, GAP / 2);
     p.textStyle(p.NORMAL);
-    p.stroke(theme.paper);
-    p.strokeWeight(CONTROL_HALO);
+    p.noStroke();
     p.fill(theme.muted);
     p.textAlign(p.LEFT, p.CENTER);
     p.text(DIM_IF, PAD, top + pillHeight() / 2);
@@ -425,8 +399,7 @@
   }
 
   function drawThreshold(p, top) {
-    p.stroke(theme.paper);
-    p.strokeWeight(CONTROL_HALO);
+    p.noStroke();
     p.fill(theme.muted);
     p.textStyle(p.NORMAL);
     p.textAlign(p.LEFT, p.TOP);
@@ -477,12 +450,12 @@
   }
 
   // The picker at the canvas's size: each post's lines, one row height for all,
-  // as tall as the longest post, the bar's lower edge and the window's middle.
+  // as tall as the longest post, with one clear card at the window's centre.
   // Measured again when the canvas or the text size changes.
   function feedLayout(p) {
     const key = `${p.width} ${state.minimumHeight} ${theme.note}`;
     if (state.layoutKey !== key) {
-      const edge = PAD + barHeight(p) + PAD / 2;
+      const controls = Math.max(...QUESTIONS.map((question) => controlHeight(p, question)));
       p.textSize(theme.note);
       const width = p.width - 2 * PAD - 2 * INSET;
       const result = verdictLayout(p, width);
@@ -490,16 +463,10 @@
       const bodyLines = Math.max(...lines.map((each) => each.length));
       const row = 2 * INSET + theme.note * LINE * (2 + bodyLines + Number(result.below));
       const pitch = row + GAP;
-      const axis = (edge + Math.ceil(Math.max(state.minimumHeight, edge + row + 2 * GAP))) / 2;
-      const half = (VISIBLE_POSTS * row + (VISIBLE_POSTS - 1) * GAP) / 2;
-      const bleed = Math.max(0, half + OVERSCAN_ROWS * pitch - axis);
-      const middle = axis + bleed;
-      const clearTop = middle - half;
-      const clearBottom = middle + half;
-      const fadeTop = EDGE_TRIM_ROWS * row;
-      const controlsTop = PAD + bleed;
-      state.layout = { lines, row, pitch, middle, result, bleed, clearTop, clearBottom,
-        controlsTop, fadeTop, height: 2 * middle - fadeTop };
+      const height = Math.ceil(Math.max(state.minimumHeight, row + 2 * (controls + 2 * PAD)));
+      const middle = height / 2;
+      const clearTop = middle - row / 2;
+      state.layout = { lines, row, pitch, middle, result, clearTop, height };
       state.layoutKey = key;
     }
     return state.layout;
@@ -515,7 +482,7 @@
   }
 
   function drawPost(p, row, y) {
-    const { lines, row: height, clearTop, clearBottom, result } = feedLayout(p);
+    const { lines, row: height, result } = feedLayout(p);
     const index = ((row % state.posts.length) + state.posts.length) % state.posts.length;
     const post = state.posts[index];
     const dim = matches(post) && !post.revealed ? 1 : 0;
@@ -536,8 +503,8 @@
     lines[index].forEach((line, at) => p.text(line, box.x + INSET, y + INSET + lineHeight * (at + 1)));
     frost(p, dim, box);
     verdict(p, post, box, result);
-    const top = Math.max(y, clearTop);
-    const bottom = Math.min(y + height, clearBottom);
+    const top = Math.max(y, 0);
+    const bottom = Math.min(y + height, p.height);
     const action = rowAction(p, row, post);
     if (action && top < bottom) {
       state.hits.push({ ...box, y: top, height: bottom - top, action });
@@ -554,18 +521,17 @@
     }
   }
 
-  // This window mask leaves all three central cards untouched by edge decoration.
+  // Only the central card stays clear; both ends use the same fade.
   function fadeEdges(p) {
-    const { clearTop, clearBottom, fadeTop, height } = feedLayout(p);
+    const { clearTop, height } = feedLayout(p);
     const context = p.drawingContext;
-    const mask = context.createLinearGradient(0, fadeTop, 0, height);
-    const span = height - fadeTop;
+    const mask = context.createLinearGradient(0, 0, 0, height);
     for (let step = 0; step <= FADE_STOPS; step += 1) {
       const t = step / FADE_STOPS;
       const alpha = (t * t * (3 - 2 * t)) ** 2;
       const color = tint(p, theme.paper, 255 * alpha).toString();
-      mask.addColorStop(t * (clearTop - fadeTop) / span, color);
-      mask.addColorStop(1 - t * (height - clearBottom) / span, color);
+      mask.addColorStop(t * clearTop / height, color);
+      mask.addColorStop(1 - t * clearTop / height, color);
     }
     context.save();
     context.globalCompositeOperation = "destination-in";
@@ -580,12 +546,11 @@
     moveFeed(p);
     drawFeed(p);
     fadeEdges(p);
-    const top = feedLayout(p).controlsTop;
     if (state.open) {
-      drawQuestionBackdrop(p, top);
-      drawQuestion(p, top);
+      clipPostHits(p, PAD);
+      drawQuestion(p, PAD);
     } else {
-      drawAddButton(p, top);
+      drawAddButton(p, PAD);
     }
   }
 
@@ -597,9 +562,7 @@
     state.minimumHeight = parseFloat(getComputedStyle(container).minHeight);
     p.resizeCanvas(width, state.minimumHeight, true);
     const layout = feedLayout(p);
-    p.resizeCanvas(width, Math.ceil(layout.height), true);
-    p.canvas.style.top = `${-layout.bleed}px`;
-    container.style.marginBottom = `${-layout.bleed}px`;
+    p.resizeCanvas(width, layout.height, true);
   }
 
   function hitAt(event, canvas) {
