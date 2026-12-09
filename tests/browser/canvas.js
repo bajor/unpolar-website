@@ -84,10 +84,12 @@ async function contrast(page, line) {
   }, line);
 }
 
-async function configure(page, question, mask) {
+// dimMask holds the answers that dim; the sketch selects the others, the answers to see.
+async function configure(page, question, dimMask) {
   await key(page, "Escape");
   for (let at = 0; at <= question; at += 1) await key(page, "Enter");
   const answers = ANSWERS[question];
+  const mask = (2 ** answers.length - 1) ^ dimMask;
   const paper = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--color-paper").trim());
   const selected = new Set((await drawing(page)).filter(({ text, fill }) => answers.includes(text) && fill === paper)
     .map(({ text }) => answers.indexOf(text)));

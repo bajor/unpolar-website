@@ -110,10 +110,10 @@ It reads its colours, the font and the sizes `--size-text` and `--size-note`
 from the tokens (`site/tokens.js`), so it follows them and dark mode.
 The canvas grows to fit three whole posts, including confidence and status
 lines, and the soft edges. Focusing it keeps the page at the top rather than
-scrolling the enlarged canvas into view and fading the header. The selected answers'
-summed probability must be greater than the visible threshold. A compact
-label shows it, with no adjustment or help buttons. The [ and ] keyboard
-shortcuts still adjust it. A filter edit clears reveal overrides, but moving or resizing does
+scrolling the enlarged canvas into view and fading the header. The selected answers
+are the ones the reader wants to see: the unselected answers' summed
+probability must be greater than the threshold to dim a post. Each post's
+`Dim X% / T%` line shows it; the [ and ] keyboard shortcuts adjust it. A filter edit clears reveal overrides, but moving or resizing does
 not. `tests/browser/` verifies real rendering in Chromium and mobile WebKit.
 
 **The progress bar** (`site/progress.js`, on p5.js) runs along the top of the

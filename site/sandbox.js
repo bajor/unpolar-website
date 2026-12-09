@@ -1,8 +1,8 @@
 "use strict";
 
 // An impression of unpolar, not the app. You add a filter, a question in your
-// words, pick the answers whose summed probability dims a post, and set a
-// threshold. Matching posts frost over; tap one to show it again. The feed is a
+// words, select the answers you want to see, and set a threshold: the
+// summed probability of the other answers dims a post above it. Matching posts frost over; tap one to show it again. The feed is a
 // flat picker, as the time picker on iOS without the drum: rows of one height
 // that move a tick at a time, by themselves or by a drag, the wheel or the
 // arrows, and always stop with one post in the middle; after the last
@@ -40,13 +40,13 @@
   const KEYS = { y: "yes", n: "no" };
   const CHOICE_KEYS = ["1", "2", "3"];
   const NEXT_QUESTION = "→";
-  const HOSTILE = "hostile";
-  const STRONGLY = "strongly";
+  // Each question starts with the answers most people would want to see.
   const QUESTIONS = [
-    { text: "Is this post trying to make me angry?", answers: YES_NO, dim: "yes" },
-    { text: "What tone does this post use?", answers: ["calm", "pointed", HOSTILE], dim: HOSTILE },
-    { text: "How strongly does this post push an opinion?", answers: ["not at all", "somewhat", STRONGLY],
-      dim: STRONGLY },
+    { text: "Is this post trying to make me angry?", answers: YES_NO, keep: ["no"] },
+    { text: "What tone does this post use?", answers: ["calm", "pointed", "hostile"],
+      keep: ["calm", "pointed"] },
+    { text: "How strongly does this post push an opinion?", answers: ["not at all", "somewhat", "strongly"],
+      keep: ["not at all", "somewhat"] },
   ];
   // Full made-up distributions in each question's answer order. Integer
   // percentages sum to 100, so equality at the threshold is exact.
@@ -94,7 +94,8 @@
     + "add a filter or change its question. Press 1, 2 or 3 to toggle answers in order, or Y or N for "
     + "yes or no. Use the up and down arrows to move through posts, and Escape to remove the filter. "
     + "Click a dimmed post to show it. Use [ and ] to adjust the dim-total threshold. "
-    + "Keep at least one dim answer and one non-dim answer.";
+    + "Selected answers are the ones you see; the others dim a post. "
+    + "Keep at least one answer selected and one not.";
 
   const container = document.getElementById("sandbox");
   const header = document.querySelector("header");
@@ -154,7 +155,7 @@
     state.open = true;
     state.question = question;
     state.typingStart = p.millis();
-    state.selected = new Set([QUESTIONS[question].dim]);
+    state.selected = new Set(QUESTIONS[question].keep);
     state.threshold = DEFAULT_THRESHOLD;
     resetReveals();
     fitCanvas(p);
@@ -201,10 +202,11 @@
     resetReveals();
   }
 
+  // The selected answers are the ones the reader wants to see, so the others dim.
   function dimTotal(post) {
     const answers = QUESTIONS[state.question].answers;
     return post.answers[state.question].reduce((sum, chance, index) =>
-      sum + (state.selected.has(answers[index]) ? chance : 0), 0);
+      sum + (state.selected.has(answers[index]) ? 0 : chance), 0);
   }
 
   function matches(post) {
