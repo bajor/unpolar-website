@@ -60,13 +60,15 @@
     <li><strong>Choose sites.</strong> The first release supports X and
     Instagram. Safari asks your permission for each site, and you can switch any site off.</li>
     <li><strong>Write a filter.</strong> A filter is a question in your words,
-    two to five answers, the answers that dim a post, and how sure the model
+    two to five answers, which of them dim a post, and how sure the model
     must be. Try “What tone does this post use?” in the demo above: “calm”,
     “pointed”, or “hostile”. Or try “How strongly does this post push an
     opinion?”: “not at all”, “somewhat”, or “strongly”. “Is this post trying to
-    make me angry?” has yes/no answers. Select “somewhat” and “strongly” to dim
-    when their probabilities add up to more than the threshold (80% by
-    default). Use [ and ] to adjust the threshold with a keyboard.
+    make me angry?” has yes/no answers. In the demo, you select the answers
+    you want to see, and a post is dimmed when the other answers add up to
+    more than the threshold (80% by default): with “calm” and “pointed”
+    selected, hostile posts dim. Each question starts with the answers most
+    people want to see. Use [ and ] to adjust the threshold with a keyboard.
     Moving a post never changes its filtering state.
     unpolar starts with no filter. You can edit the example templates. The
     first release supports only English and Polish: you write a filter in

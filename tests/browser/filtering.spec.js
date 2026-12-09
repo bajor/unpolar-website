@@ -17,6 +17,29 @@ test.beforeEach(async ({ page }) => {
 
 test.afterEach(async ({ page }) => expect(page.browserErrors).toEqual([]));
 
+async function selectedAnswers(page, answers) {
+  const paper = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--color-paper").trim());
+  return (await drawing(page)).filter(({ text, fill }) => answers.includes(text) && fill === paper)
+    .map(({ text }) => text);
+}
+
+const PRESETS = [["no"], ["calm", "pointed"], ["not at all", "somewhat"]];
+
+test("given each example question, the answers most people want to see start selected and the rest dim", async ({ page }) => {
+  for (const [question, preset] of PRESETS.entries()) {
+    await key(page, "Enter");
+    expect((await selectedAnswers(page, ANSWERS[question])).sort()).toEqual([...preset].sort());
+  }
+});
+
+test("given calm and pointed selected for tone, a hostile post dims and a calm one is kept", async ({ page }) => {
+  await key(page, "Enter");
+  await key(page, "Enter");
+  await outcome(page, "@north_wind", "Dim 93% / 80% · dimmed");
+  await advance(page, 1);
+  await outcome(page, "@fjord_morning", "Dim 1% / 80% · kept");
+});
+
 test("given berry revealed under the old filter, changing categories dims it again", async ({ page }) => {
   await configure(page, 2, 5);
   await advance(page, 11);
@@ -30,7 +53,7 @@ test("given berry revealed under the old filter, changing categories dims it aga
   expect(rows.some(({ text }) => text.includes("dimmed"))).toBe(true);
 });
 
-test("given strongly and not at all selected, krill at 0.78 is dimmed by their sum", async ({ page }) => {
+test("given only somewhat selected, krill at 0.78 strongly is dimmed by the unselected sum", async ({ page }) => {
   await configure(page, 2, 5);
   await advance(page, 8);
   const rows = await post(page, "@krill_kitchen");
@@ -39,7 +62,7 @@ test("given strongly and not at all selected, krill at 0.78 is dimmed by their s
   expect(rows.some(({ text }) => text.includes("dimmed"))).toBe(true);
 });
 
-test("given somewhat unselected, comma keeps its filter decision away from the centre", async ({ page }) => {
+test("given somewhat selected, comma keeps its filter decision away from the centre", async ({ page }) => {
   await configure(page, 2, 5);
   await advance(page, 12);
   const centre = await post(page, "@comma_notes");
@@ -91,21 +114,18 @@ for (const [question, answers] of ANSWERS.entries()) {
     }
   });
 
-  test(`given question ${question + 1}, empty and complete dim subsets cannot replace a valid filter`, async ({ page }) => {
+  test(`given question ${question + 1}, selecting every answer or none cannot replace a valid filter`, async ({ page }) => {
     for (const mask of new Set([1, (1 << (answers.length - 1)) - 1])) {
-      await configure(page, question, mask);
-      const before = (await post(page, "@north_wind")).at(-1).text;
-      if (mask === 1) {
-        await key(page, "1");
-        expect((await post(page, "@north_wind")).at(-1).text).toBe(before);
+      // Pressing every dim answer tries to select all; pressing every selected one tries to select none.
+      for (const selectAll of [true, false]) {
+        await configure(page, question, mask);
+        for (let bit = 0; bit < answers.length; bit += 1) {
+          if (Boolean(mask & (1 << bit)) === selectAll) await key(page, String(bit + 1));
+        }
+        const count = (await selectedAnswers(page, answers)).length;
+        expect(count).toBeGreaterThan(0);
+        expect(count).toBeLessThan(answers.length);
       }
-      for (let bit = 0; bit < answers.length; bit += 1) {
-        if (!(mask & (1 << bit))) await key(page, String(bit + 1));
-      }
-      const paper = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--color-paper").trim());
-      const count = (await drawing(page)).filter(({ text, fill }) => answers.includes(text) && fill === paper).length;
-      expect(count).toBeGreaterThan(0);
-      expect(count).toBeLessThan(answers.length);
     }
   });
 }

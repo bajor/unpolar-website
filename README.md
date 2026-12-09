@@ -67,14 +67,16 @@ capture is enabled here later, call its hooks from `.githooks/`.
 ## Playground filtering regression
 
 The demo holds complete, made-up answer distributions (integer percentages
-adding to 100). It sums the selected answers for one question and dims only
-above the editable threshold, initially 80%, in 5-point steps from 5 to 95%.
+adding to 100). The selected answers are the ones the reader wants to see;
+each question starts with the answers most people would keep (no; calm and
+pointed; not at all and somewhat). The demo sums the unselected answers for
+one question and dims only above the editable threshold, initially 80%, in 5-point steps from 5 to 95%.
 The editor shows the question and its answer controls without filter captions.
 Each answer row is horizontally centred.
 The right-arrow button selects the next example question; [ and ] adjust
 the threshold with a keyboard.
-The highest-answer label is not the dim total. Every question keeps a dim
-and a non-dim answer. A real filter edit clears manual reveal; navigation
+The highest-answer label is not the dim total. Every question keeps a
+selected and an unselected answer. A real filter edit clears manual reveal; navigation
 and viewport changes preserve it. Filter decisions and status do not depend
 on carousel position or movement. One whole card sits at the exact centre
 of the canvas. Neighbouring posts fade symmetrically towards the upper and
