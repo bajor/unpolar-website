@@ -94,7 +94,7 @@
     + "add a filter or change its question. Press 1, 2 or 3 to toggle answers in order, or Y or N for "
     + "yes or no. Use the up and down arrows to move through posts, and Escape to remove the filter. "
     + "Click a dimmed post to show it. Use [ and ] to adjust the dim-total threshold. "
-    + "Selected answers are the ones you see; the others dim a post. "
+    + "Selected answers are the ones you see; a post dims when the others' summed probability is above the threshold. "
     + "Keep at least one answer selected and one not.";
 
   const container = document.getElementById("sandbox");
