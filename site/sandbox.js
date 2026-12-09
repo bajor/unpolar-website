@@ -39,7 +39,7 @@
   const YES_NO = ["yes", "no"];
   const KEYS = { y: "yes", n: "no" };
   const CHOICE_KEYS = ["1", "2", "3"];
-  const DIM_IF = "Dim if:";
+  const NEXT_QUESTION = "→";
   const HOSTILE = "hostile";
   const STRONGLY = "strongly";
   const QUESTIONS = [
@@ -307,9 +307,9 @@
     p.noStroke();
   }
 
-  // The question wraps clear of the ↻ and × buttons drawQuestion puts beside it.
+  // The question wraps clear of the next and close buttons beside it.
   function questionLines(p, question) {
-    const buttons = pillWidth(p, "↻") + pillWidth(p, "×") + 2 * GAP;
+    const buttons = pillWidth(p, NEXT_QUESTION) + pillWidth(p, "×") + 2 * GAP;
     p.textSize(theme.text);
     p.textStyle(p.BOLD);
     const lines = wrap(p, question, p.width - 2 * PAD - buttons);
@@ -320,25 +320,31 @@
   function choiceLayout(p, answers, rowGap = GAP) {
     p.textSize(theme.note);
     p.textStyle(p.NORMAL);
-    let x = PAD + p.textWidth(DIM_IF) + GAP;
-    let y = 0;
-    return answers.map((answer) => {
+    const rows = [{ choices: [], width: 0 }];
+    for (const answer of answers) {
       const width = pillWidth(p, answer);
-      if (x + width > p.width - PAD && x > PAD) {
-        x = PAD;
-        y += pillHeight() + rowGap;
+      let row = rows.at(-1);
+      if (row.choices.length && row.width + GAP + width > p.width - 2 * PAD) {
+        row = { choices: [], width: 0 };
+        rows.push(row);
       }
-      const position = { answer, x, y };
-      x += width + GAP;
-      return position;
+      row.width += (row.choices.length ? GAP : 0) + width;
+      row.choices.push({ answer, width });
+    }
+    return rows.flatMap(({ choices, width }, index) => {
+      let x = (p.width - width) / 2;
+      return choices.map(({ answer, width }) => {
+        const position = { answer, x, y: index * (pillHeight() + rowGap) };
+        x += width + GAP;
+        return position;
+      });
     });
   }
 
   function controlHeight(p, { text, answers } = QUESTIONS[state.question]) {
     const lines = questionLines(p, text).length;
     const choices = choiceLayout(p, answers, GAP / 2);
-    return lines * theme.text * LINE + PAD / 2 + choices.at(-1).y
-      + pillHeight() + GAP / 2 + theme.note * LINE;
+    return lines * theme.text * LINE + PAD / 2 + choices.at(-1).y + pillHeight();
   }
 
   function clipPostHits(p, top) {
@@ -377,7 +383,7 @@
     }
     const remove = p.width - PAD - pillWidth(p, "×");
     pill(p, "×", remove, top, false, () => removeFilter(p));
-    pill(p, "↻", remove - GAP - pillWidth(p, "↻"), top, false, () => nextQuestion(p));
+    pill(p, NEXT_QUESTION, remove - GAP - pillWidth(p, NEXT_QUESTION), top, false, () => nextQuestion(p));
     if (questionShown(p)) {
       drawChoices(p, answers, top + lines.length * lineHeight + PAD / 2);
     }
@@ -385,26 +391,9 @@
 
   function drawChoices(p, answers, top) {
     const choices = choiceLayout(p, answers, GAP / 2);
-    p.textStyle(p.NORMAL);
-    p.noStroke();
-    p.fill(theme.muted);
-    p.textAlign(p.LEFT, p.CENTER);
-    p.text(DIM_IF, PAD, top + pillHeight() / 2);
-    p.textAlign(p.LEFT, p.TOP);
-    p.noStroke();
     for (const { answer, x, y } of choices) {
       pill(p, answer, x, top + y, state.selected.has(answer), () => toggle(p, answer));
     }
-    drawThreshold(p, top + choices.at(-1).y + pillHeight() + GAP / 2);
-  }
-
-  function drawThreshold(p, top) {
-    p.noStroke();
-    p.fill(theme.muted);
-    p.textStyle(p.NORMAL);
-    p.textAlign(p.LEFT, p.TOP);
-    p.text(`Dim > ${state.threshold}%`, PAD, top);
-    p.noStroke();
   }
 
   function frost(p, dim, box) {

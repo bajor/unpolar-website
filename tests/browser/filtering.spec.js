@@ -148,14 +148,17 @@ test("given automatic animation and carousel wrap, decisions never interpolate o
   expect(Math.abs(next[0].y - rows[0].y)).toBeLessThan(1);
 });
 
-test("given each question, the threshold hint appears without adjustment or help buttons", async ({ page }, testInfo) => {
+test("given each question, the editor has a next arrow and no filter captions", async ({ page }, testInfo) => {
   for (let question = 0; question < ANSWERS.length; question += 1) {
     await configure(page, question, 1);
     const labels = (await drawing(page)).map(({ text }) => text);
-    expect(labels).toContain("Dim > 80%");
+    expect(labels).not.toContain("Dim if:");
+    expect(labels.some((label) => label.startsWith("Dim >"))).toBe(false);
+    expect(labels).toContain("→");
+    expect(labels).not.toContain("↻");
     for (const button of ["+", "−", "(i)"]) expect(labels).not.toContain(button);
   }
-  await page.screenshot({ path: testInfo.outputPath("compact-threshold.png"), fullPage: true });
+  await page.screenshot({ path: testInfo.outputPath("question-and-answers.png"), fullPage: true });
 });
 
 test("given a question change before repaint, stale answer clicks cannot corrupt the new filter", async ({ page }) => {
