@@ -36,7 +36,8 @@
   <p class="lead">unpolar is a free, open-source Safari extension and app for
   Mac, iPhone and iPad. You ask a question in your own words, a small model on
   your device asks it of every post, and unpolar dims the posts you chose to
-  see less of. The authors do not decide what you see.</p>
+  see less of. unpolar does not impose one definition of harmful content:
+  you decide what you do not want to see.</p>
   <p><strong>Your posts stay on your device.</strong> In the planned first
   release, the model runs locally. We collect no user data and send none to
   our servers or anyone else's. No account, analytics or telemetry.</p>
@@ -45,6 +46,7 @@
   yet. This page describes the planned first release.</p>
   <nav aria-label="Sections">
     <a href="#how-it-works">How it works</a>
+    <a href="#r2">Coming in R2</a>
     <a href="#privacy">Privacy</a>
     <a href="#code">Code</a>
     <a href="#licenses">Licenses</a>
@@ -54,9 +56,8 @@
 <section id="how-it-works">
   <h2>How it works</h2>
   <ol>
-    <li><strong>Choose sites.</strong> The first release supports X. You can
-    add another site by pasting a site document. Safari asks your permission
-    for each site, and you can switch any site off.</li>
+    <li><strong>Choose sites.</strong> The first release supports X. Safari
+    asks your permission for each site, and you can switch any site off.</li>
     <li><strong>Write a filter.</strong> A filter is a question in your words,
     two to five answers, the answers that dim a post, and how sure the model
     must be. Try “What tone does this post use?” in the demo above: “calm”,
@@ -79,6 +80,27 @@
   <h3>Models run on your device</h3>
   <p>A Mac runs <a href="https://huggingface.co/Remek/basal-omni-pico">basal-omni-pico</a>.
   An iPhone or iPad runs pico-t, a smaller model derived from it.</p>
+</section>
+
+<section id="r2">
+  <h2>Coming in R2</h2>
+  <h3>Your feed. Your model. Your rules.</h3>
+  <p>The first release gives you your own filter. R2, planned after June
+  2027, makes the model yours too.</p>
+  <ul>
+    <li><strong>Personal models, with Premium.</strong> If you choose to
+    collect, you mark the posts you want to see less of, and unpolar trains a
+    model of your own on them. Each new model is measured against the model it
+    came from and delivered only if it is no worse, and you can go back to any
+    model you had before. Premium may come after R2; how collection and
+    transfer work is under <a href="#privacy">Privacy</a>.</li>
+    <li><strong>Choose your model, free.</strong> Import a compatible model,
+    choose which model each device runs, and go back to the previous one.</li>
+    <li><strong>Add your own sites, free.</strong> Add a site unpolar ships no
+    plugin for by pasting a site document.</li>
+    <li><strong>The same answer every time, free.</strong> On one device, the
+    same post and filter always give the same result.</li>
+  </ul>
 </section>
 
 <section id="privacy">
