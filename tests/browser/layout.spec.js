@@ -1,5 +1,6 @@
 const { test, expect } = require("@playwright/test");
 const { open, frame, key, drawing, post, tap, configure, shift } = require("./canvas");
+const { ANSWERS } = require("./cases");
 
 async function geometry(page, author = "@north_wind") {
   const box = await page.locator("#sandbox canvas").boundingBox();
@@ -90,6 +91,21 @@ test("given viewport reflow, one post remains at the geometric centre", async ({
   }
 });
 
+test("given every answer set, each rendered row is horizontally centred", async ({ page }) => {
+  for (const [question, answers] of ANSWERS.entries()) {
+    await configure(page, question, 1);
+    const box = await page.locator("#sandbox canvas").boundingBox();
+    const choices = (await drawing(page)).filter(({ text }) => answers.includes(text));
+    expect(choices).toHaveLength(answers.length);
+    for (const y of new Set(choices.map((choice) => choice.y))) {
+      const row = choices.filter((choice) => choice.y === y);
+      const left = Math.min(...row.map((choice) => choice.x));
+      const right = Math.max(...row.map((choice) => choice.x + choice.width));
+      expect((left + right) / 2, `Question ${question + 1}, row ${y}`).toBeCloseTo(box.width / 2, 2);
+    }
+  }
+});
+
 test("given one clear central card, its neighbours fade equally above and below", async ({ page }) => {
   await installMaskProbe(page);
   for (const question of [-1, 0, 1, 2]) {
@@ -155,35 +171,39 @@ test("given touch or pointer input, selecting a neighbour places it at the centr
   expect(await page.locator("header").evaluate((header) => Number(getComputedStyle(header).opacity))).toBe(1);
 });
 
-test("given wrapped filter questions, the headline stays visible and questions grow downward from one anchor", async ({ page }, testInfo) => {
+test("given next-arrow navigation, questions wrap below the visible headline", async ({ page }, testInfo) => {
   const title = page.getByRole("heading", { level: 1 });
   const original = await title.boundingBox();
   const questions = ["Is this post trying to make me angry?", "What tone does this post use?",
     "How strongly does this post push an opinion?"];
   const tops = [];
-  for (const [question, text] of questions.entries()) {
-    await configure(page, question, 1);
+  await key(page, "Enter");
+  for (const text of questions) {
     await expect(title).toHaveCSS("opacity", "1");
     expect(await title.boundingBox()).toEqual(original);
     const box = await page.locator("#sandbox canvas").boundingBox();
     const rendered = await drawing(page);
-    const choices = rendered.findIndex(({ text }) => text === "Dim if:");
-    expect(choices).toBeGreaterThanOrEqual(0);
-    const lines = rendered.slice(0, choices).filter(({ text: part }) => part && text.includes(part));
+    const controls = rendered.findIndex(({ text }) => text === "×");
+    expect(controls).toBeGreaterThanOrEqual(0);
+    const lines = rendered.slice(0, controls).filter(({ text: part }) => part && text.includes(part));
     expect(lines.map(({ text }) => text).join(" ")).toBe(text);
     const ys = lines.map(({ y }) => box.y + y);
     expect(Math.min(...ys)).toBeGreaterThan(original.y + original.height);
     expect(ys.slice(1).every((y, at) => y > ys[at]), "Wrapped lines grow downward").toBe(true);
     tops.push(ys[0]);
+    await tap(page, "→");
   }
+  expect((await drawing(page)).some(({ text }) => text.startsWith("Is this post"))).toBe(true);
   expect(Math.max(...tops) - Math.min(...tops), "Changing the question cannot move its top upwards").toBeLessThan(0.05);
   await page.locator("#sandbox canvas").evaluate((canvas) => canvas.blur());
   await page.screenshot({ path: testInfo.outputPath("headline-and-wrapped-question.png") });
 });
 
-test("given editor text over an upper post, tapping the threshold hint cannot select the covered post", async ({ page }) => {
+test("given question text over an upper post, tapping it cannot select that post", async ({ page }) => {
   await configure(page, 2, 1);
   const before = await geometry(page);
-  await tap(page, "Dim > 80%");
+  const question = (await drawing(page)).find(({ text }) => text.startsWith("How strongly"));
+  expect(question).toBeTruthy();
+  await tap(page, question.text);
   expect((await geometry(page)).axis).toBeCloseTo(before.axis, 1);
 });
