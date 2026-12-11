@@ -102,6 +102,9 @@ FILE_SUFFIXES = frozenset({".html", ".css", ".svg", ".png", ".js"})
 REFUSED_CSS_FUNCTIONS = frozenset({"image-set", "-webkit-image-set", "src"})
 SHOWN_LENGTH = 60
 USAGE_ERROR = 2
+PAGES_HOST = "bajor.github.io"
+STALE_SITE_BASE_PATH = "/unpolar"
+CURRENT_SITE_BASE_PATH = "/unpolar-website/"
 
 
 class Kind(Enum):
@@ -296,7 +299,7 @@ def css_problems(css: bytes) -> tuple[list[str], list[str]]:
 def local_problem(url: str, source: Path, site: Path, pages: dict[Path, Page]) -> str | None:
     parts = urlsplit(url)
     if parts.path.startswith("/"):
-        return f"root-absolute path {url}; GitHub Pages serves the site under /unpolar/"
+        return f"root-absolute path {url}; GitHub Pages serves the site under {CURRENT_SITE_BASE_PATH}"
     target = (source.parent / unquote(parts.path)).resolve() if parts.path else source
     if site not in target.parents:
         return f"{url} leaves the site"
@@ -306,6 +309,14 @@ def local_problem(url: str, source: Path, site: Path, pages: dict[Path, Page]) -
         return f"broken link {url}"
     if parts.fragment and target in pages and unquote(parts.fragment) not in pages[target].ids:
         return f"missing anchor {url}"
+    return None
+
+
+def stale_site_url_problem(url: str) -> str | None:
+    parts = urlsplit(re.sub(r"[\t\n\r]", "", url).strip())
+    if parts.hostname and parts.hostname.lower() == PAGES_HOST:
+        if parts.path == STALE_SITE_BASE_PATH or parts.path.startswith(f"{STALE_SITE_BASE_PATH}/"):
+            return f"stale website URL {url}; GitHub Pages serves the site under {CURRENT_SITE_BASE_PATH}"
     return None
 
 
@@ -320,6 +331,8 @@ def reference_problem(url: str, fetched: bool, source: Path, site: Path,
         return f"data: URL {url[:SHOWN_LENGTH]}; its content is not checked"
     if kind is Kind.REMOTE and fetched:
         return f"loads {url} from another host"
+    if kind is Kind.REMOTE:
+        return stale_site_url_problem(url=url)
     if kind is Kind.LOCAL:
         return local_problem(url=url, source=source, site=site, pages=pages)
     return None

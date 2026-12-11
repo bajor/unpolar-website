@@ -1,9 +1,9 @@
 # unpolar website
 
 The project website of unpolar, served by GitHub Pages at
-<https://bajor.github.io/unpolar/>. This repository holds only the website.
-unpolar's architecture is on Entire:
-<https://entire.com/et/unpolar/unpolar-architecture>.
+<https://bajor.github.io/unpolar-website/>. This repository holds only the website.
+unpolar's architecture is on GitHub:
+<https://github.com/bajor/unpolar-architecture>.
 
 ## Rules
 
@@ -14,7 +14,7 @@ both draw with. Pages hold no
 form or embed and load nothing from another host: no analytics, and no fonts,
 scripts or images from elsewhere; the Content Security Policy every page
 carries makes the browser refuse anything else. Put images in `site/` and refer to them with relative
-paths, because GitHub Pages serves the site under `/unpolar/`. The house
+paths, because GitHub Pages serves the site under `/unpolar-website/`. The house
 style (one font, at most three font sizes, at most four colours) and its
 sources are in [STYLE.md](STYLE.md).
 
@@ -50,7 +50,7 @@ command on every pull request and before every deploy.
 their system dependencies. `make test` runs `make check` and the real-browser
 regressions. Both CI and the staged-tree hook run `make test`, so a canvas
 regression blocks publication, not just a static HTML or CSS error.
-`PLAYGROUND_URL=https://bajor.github.io/unpolar/ npm test` runs the same
+`PLAYGROUND_URL=https://bajor.github.io/unpolar-website/ npm test` runs the same
 browser tests against the deployed site. The three profiles cover desktop
 Chromium, mobile WebKit at 390px, and dark mobile WebKit at 320px. This is
 WebKit mobile emulation, not a physical iPhone test.
