@@ -61,7 +61,7 @@ class CheckSiteTest(unittest.TestCase):
                 self.assert_reported(check(**arguments), problem)
 
     def test_given_a_page_that_uses_only_its_own_files_when_checked_then_it_passes(self):
-        result = check()
+        result = check(extra_html='<a href="https://bajor.github.io/unpolar-website/">Site</a>')
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_given_a_page_breaking_a_site_rule_when_checked_then_it_names_the_rule(self):
@@ -110,6 +110,8 @@ class CheckSiteTest(unittest.TestCase):
             "missing anchor": ('<a href="#nowhere">x</a>', "missing anchor"),
             "missing anchor on another page": ('<a href="other.html#nowhere">x</a>', "missing anchor"),
             "root-absolute path": ('<a href="/index.html">x</a>', "root-absolute"),
+            "stale website URL": ('<a href="https://bajor.github.io/unpolar/">x</a>', "stale website URL"),
+            "stale website URL without slash": ('<a href="https://bajor.github.io/unpolar">x</a>', "stale website URL"),
             "a manifest link": ('<link rel="manifest" href="style.css">', '<link rel="manifest"> is not allowed'),
             "a stylesheet link to a non-CSS file": ('<link rel="stylesheet" href="logo.svg">', "must point to a .css"),
             "an entity without a semicolon": ('<a href="#q&notes">x</a>', "not a canonical start tag"),
