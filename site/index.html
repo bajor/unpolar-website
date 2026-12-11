@@ -126,12 +126,15 @@
     in model bundles, and a declarative decision contract) and roll back
     atomically at any time. <strong>Transparency note:</strong> the exact
     verification and import architecture for arbitrary non-basal models is
-    still a high-level plan
+    still a high-level plan across the architecture and inference engine
     (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/36-custom-model-verification-and-import.md">document 36</a>,
-    <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0071-r2-custom-model-import-and-free-local-collection-export.md">ADR-0071</a>)
+    <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0071-r2-custom-model-import-and-free-local-collection-export.md">ADR-0071</a>,
+    <a href="https://github.com/bajor/unpolar-inference/blob/main/docs/r2-model-requirements.md">engine requirements</a>)
     and finishing it (ticket <code>BYOM-01</code>) is a hard blocker before R2
-    implementation begins. Full measured device limits are published on the
-    <a href="https://bajor.github.io/unpolar-performance/">unpolar performance page</a>.</li>
+    implementation begins — the inference engine itself must be adapted in R2
+    and co-determines (together with
+    <a href="https://bajor.github.io/unpolar-performance/">unpolar performance</a>
+    and the app) which models can be imported.</li>
     <li><strong>Collect, sync and export your own data, free (opt-in).</strong>
     In R2, anyone who explicitly opts in can mark posts they want to see less
     of (minus/undo, paired with one scrolled-past post), with links, handles
