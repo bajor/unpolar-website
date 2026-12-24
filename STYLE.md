@@ -148,6 +148,13 @@ Example: in light mode the shadow is at most 22 % ink, just below the card's
 bottom edge, and is gone 3.5rem below it; in dark mode the page just below
 the card goes from `#050f1a` to nearly black.
 
+**Reading sections below the beta card** sit on soft, borderless surfaces
+(`.card` with a faded `.card-surface` layer in `--color-ink` at `opacity: 0.035`
+in light mode and `0.05` in dark mode, with no shadow and no solid paper fill),
+separated by `1.25rem` gaps so scrolling through the page reads as distinct
+posts rather than one continuous wall of text, while leaving the bordered,
+shadowed beta card clearly dominant.
+
 Reviewed by eye, not checked (P12): hierarchy through weight and contrast;
 grouping through spacing; borders only where spacing is not enough; a reading
 width of 60 to 72 characters; the squint test on a blurred screenshot, where

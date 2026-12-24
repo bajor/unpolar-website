@@ -191,12 +191,8 @@ h1 {
   margin-top: 0;
 }
 
-.lead,
 .status {
   margin-top: 1.25rem;
-}
-
-.status {
   color: var(--color-muted);
 }
 
@@ -237,9 +233,40 @@ h1 {
   }
 }
 
-/* A section a link jumps to stops below the band, not under it. */
+/* A section a link jumps to stops cleanly below the progress band. */
 section {
-  scroll-margin-top: 2.25rem;
+  scroll-margin-top: 2.75rem;
+}
+
+/* Soft, borderless surfaces divide the copy below the beta card into distinct
+   posts without competing with the beta card's border, solid paper and shadow.
+   Like .beta-shadow, the tint lives on its own faded layer so no colour token
+   needs alpha (STYLE.md). */
+.card {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(1.25rem, 3.5vw, 1.75rem);
+  border-radius: 1.25rem;
+}
+
+.card-surface {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--color-ink);
+  opacity: 0.035;
+}
+
+@media (prefers-color-scheme: dark) {
+  .card-surface {
+    opacity: 0.05;
+  }
+}
+
+.intro {
+  margin-top: 2rem;
 }
 
 .beta-text {
@@ -269,12 +296,13 @@ nav {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem 1.5rem;
-  margin-top: 2rem;
+  margin-top: 1.25rem;
+  padding-inline: clamp(1.25rem, 3.5vw, 1.75rem);
   font-size: var(--size-note);
 }
 
 section {
-  margin-top: 4.5rem;
+  margin-top: 1.25rem;
 }
 
 h2 {
@@ -309,7 +337,8 @@ li + li {
 }
 
 footer {
-  margin-top: 5rem;
+  margin-top: 2.5rem;
+  padding-inline: clamp(1.25rem, 3.5vw, 1.75rem);
   font-size: var(--size-note);
   color: var(--color-muted);
 }

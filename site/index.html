@@ -33,31 +33,34 @@
       <span class="action">TestFlight beta coming soon</span>
     </div>
   </div>
-  <p class="lead">unpolar is a free, open-source Safari extension and app for
-  Mac, iPhone and iPad. You ask a question in your own words, a small model on
-  your device asks it of every post, and unpolar dims the posts you chose to
-  see less of. unpolar does not impose one definition of harmful content:
-  you decide what you do not want to see.</p>
-  <p><strong>Your data is yours.</strong> In the planned first release (R1),
-  the model runs on your device, and unpolar sends nothing you read or write
-  anywhere. We collect no user data: no account, no analytics, no
-  telemetry.</p>
-  <p>From R2 (planned after June 2027, 100% free and open source), unpolar is
-  designed to let you plug in <strong>any custom model</strong> (not only basal)
-  on iOS, iPadOS and macOS that meets our device memory, file-size, context,
-  latency, safety and decision-contract limits. Also in R2, if you explicitly
-  opt in, you will be able to collect your own examples on device (with links,
-  handles and names unpolar finds removed before storage), optionally sync
-  collected records through your own private iCloud, and export your own
-  dataset locally for yourself, free for everyone. All paid Premium features
-  (optional managed cloud training of a personal model on our infrastructure)
-  are planned for <strong>R3 or later</strong>. Details are under
-  <a href="#r2">R2 and R3</a> and <a href="#privacy">Privacy</a>.</p>
-  <p class="status"><strong>Status, 11 December 2026:</strong> R1 (local
-  inference and filtering) is actively being built in public repositories on
-  GitHub; there is no beta or App Store download yet (R1 concludes with an
-  Apple TestFlight beta). This page describes the planned first release and,
-  under “Planned for R2 and R3”, what is designed to follow it.</p>
+  <div class="card intro">
+    <span class="card-surface"></span>
+    <p class="lead">unpolar is a free, open-source Safari extension and app for
+    Mac, iPhone and iPad. You ask a question in your own words, a small model on
+    your device asks it of every post, and unpolar dims the posts you chose to
+    see less of. unpolar does not impose one definition of harmful content:
+    you decide what you do not want to see.</p>
+    <p><strong>Your data is yours.</strong> In the planned first release (R1),
+    the model runs on your device, and unpolar sends nothing you read or write
+    anywhere. We collect no user data: no account, no analytics, no
+    telemetry.</p>
+    <p>From R2 (planned after June 2027, 100% free and open source), unpolar is
+    designed to let you plug in <strong>any custom model</strong> (not only basal)
+    on iOS, iPadOS and macOS that meets our device memory, file-size, context,
+    latency, safety and decision-contract limits. Also in R2, if you explicitly
+    opt in, you will be able to collect your own examples on device (with links,
+    handles and names unpolar finds removed before storage), optionally sync
+    collected records through your own private iCloud, and export your own
+    dataset locally for yourself, free for everyone. All paid Premium features
+    (optional managed cloud training of a personal model on our infrastructure)
+    are planned for <strong>R3 or later</strong>. Details are under
+    <a href="#r2">R2 and R3</a> and <a href="#privacy">Privacy</a>.</p>
+    <p class="status"><strong>Status, 11 December 2026:</strong> R1 (local
+    inference and filtering) is actively being built in public repositories on
+    GitHub; there is no beta or App Store download yet (R1 concludes with an
+    Apple TestFlight beta). This page describes the planned first release and,
+    under “Planned for R2 and R3”, what is designed to follow it.</p>
+  </div>
   <nav aria-label="Sections">
     <a href="#how-it-works">How it works</a>
     <a href="#r2">R2 and R3</a>
@@ -67,7 +70,8 @@
   </nav>
 
 <main>
-<section id="how-it-works">
+<section id="how-it-works" class="card">
+  <span class="card-surface"></span>
   <h2>How it works</h2>
   <ol>
     <li><strong>Choose sites.</strong> The first release supports X and the
@@ -105,7 +109,8 @@
   trimming its vocabulary to fit Safari extension memory limits.</p>
 </section>
 
-<section id="r2">
+<section id="r2" class="card">
+  <span class="card-surface"></span>
   <h2>Planned for R2 and R3</h2>
   <h3>Your feed. Your model. Your data. Your rules.</h3>
   <p>The first release (R1) focuses exclusively on on-device inference with the
@@ -164,7 +169,8 @@
   </ul>
 </section>
 
-<section id="privacy">
+<section id="privacy" class="card">
+  <span class="card-surface"></span>
   <h2>Privacy</h2>
   <p><strong>Local filtering needs no data collection.</strong> The planned
   first release (R1) processes posts strictly on your device, without keeping
@@ -191,7 +197,8 @@
   answers. It sends no demo interactions to us and uses no analytics.</p>
 </section>
 
-<section id="code">
+<section id="code" class="card">
+  <span class="card-surface"></span>
   <h2>Code</h2>
   <p>unpolar is developed in the open on GitHub under Apache-2.0. Current
   public repositories where code, architecture and measurements live:</p>
@@ -218,7 +225,8 @@
   <code>unpolar-premium</code> (closed managed cloud training service, R3+).</p>
 </section>
 
-<section id="licenses">
+<section id="licenses" class="card">
+  <span class="card-surface"></span>
   <h2>Licenses</h2>
   <p>All unpolar application code, inference engine, R2 free opt-in collection,
   local self-export, custom model import, training framework and documentation
