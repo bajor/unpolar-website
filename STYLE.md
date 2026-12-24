@@ -117,11 +117,11 @@ probability must be greater than the threshold to dim a post. Each post's
 not. `tests/browser/` verifies real rendering in Chromium and mobile WebKit.
 
 **The progress bar** (`site/progress.js`, on p5.js) runs along the top of the
-window, 0.75rem from its sides, as superlogical's field stands 0.75rem from the
+window, 0.75rem from its top and sides, as superlogical's field stands 0.75rem from the
 window's edges, and 0.75rem tall. It lies in a band of the page's colour that
-holds the language switcher `PL / ENG` above the bar's right end, in the note
+holds the language switcher `PL / EN` below the bar's right end, in the note
 size, the current language in ink and the other muted. Text scrolling up is cut
-0.75rem below the bar, so no letter reaches it; the beta card, the one thing with a background of its own, passes
+0.375rem below the switcher, so no letter reaches it; the beta card, the one thing with a background of its own, passes
 over the band and the bar; and a section a link jumps to stops below the
 band. It fills from the left as the page
 scrolls down and empties as it scrolls back up; its outline is always there,

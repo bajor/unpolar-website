@@ -26,7 +26,7 @@ sources are in [STYLE.md](STYLE.md).
 The sketch's words for both are in `site/sketch-copy.js`. `site/lang.js` sends a
 visitor from `index.html` to `pl.html` when their browser asks for Polish first
 or their time zone is `Europe/Warsaw`; GitHub Pages cannot tell where a request
-comes from, and nothing is looked up. The `PL / ENG` switcher's choice wins over
+comes from, and nothing is looked up. The `PL / EN` switcher's choice wins over
 that guess and is kept in `localStorage`.
 
 ## Brand assets

@@ -133,10 +133,10 @@ h1 {
   text-wrap: balance;
 }
 
-/* A band of the page's colour along the top of the window: the language
-   switcher, and under it the bar progress.js draws, 0.75rem from the window's
-   sides, as superlogical's field stands 0.75rem from the window's edges. Text
-   scrolling up is cut 0.75rem below the bar, so no letter reaches it. The beta
+/* A band of the page's colour along the top of the window: the bar progress.js
+   draws, 0.75rem from the window's top and sides, as superlogical's field
+   stands 0.75rem from the window's edges, and under it the language switcher.
+   Text scrolling up is cut 0.375rem below the switcher, so no letter reaches it. The beta
    card passes over the band (.beta). */
 .progress {
   position: fixed;
@@ -144,7 +144,7 @@ h1 {
   right: 0;
   left: 0;
   z-index: 1;
-  padding: 0.375rem 0.75rem 0.75rem;
+  padding: 0.75rem 0.75rem 0.375rem;
   background: var(--color-paper);
 }
 
@@ -159,13 +159,13 @@ h1 {
   cursor: pointer;
 }
 
-/* The language switcher sits in the band, above the bar's right end. It is a
+/* The language switcher sits in the band, below the bar's right end. It is a
    nav, so it undoes the section links' spacing. */
 .lang {
   display: flex;
   justify-content: flex-end;
   gap: 0.25rem;
-  margin: 0 0 0.25rem;
+  margin: 0.25rem 0 0;
   padding: 0;
   line-height: 1.5rem;
   color: var(--color-muted);

@@ -15,7 +15,7 @@ test.describe("a browser that asks for Polish", () => {
 
   test("given the reader switched to English, later visits stay in English", async ({ page }) => {
     await page.goto("");
-    await switcher(page, "ENG").click();
+    await switcher(page, "EN").click();
     await expect(title(page)).toHaveText("Your own filter, for yourself.");
     await page.goto("");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
@@ -26,7 +26,7 @@ test.describe("a browser that asks for Polish", () => {
       Object.defineProperty(window, "localStorage", { get: () => { throw new Error("blocked"); } });
     });
     await page.goto("");
-    await switcher(page, "ENG").click();
+    await switcher(page, "EN").click();
     await expect(title(page)).toHaveText("Your own filter, for yourself.");
   });
 });
