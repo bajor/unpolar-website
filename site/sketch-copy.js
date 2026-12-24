@@ -69,7 +69,7 @@ const SKETCH_COPY = {
       "Jeśli nie zgadzasz się z tymi przepisami, nawet nie odpisuj. Nie ma tu o czym dyskutować.",
       "Do wcięć wolę tabulatory. Jeśli używasz spacji, to co ci w nich bardziej pasuje?",
       "Kardamon to najlepsza przyprawa do drożdżówek. Zawsze wybiorę go zamiast cynamonu.",
-      "Ci, którzy domagają się ścieżek rowerowych, to darmozjady. Niech zjadą z jezdni.",
+      "Rowerzyści to roszczeniowe darmozjady. Za drogi nie płacą, a ścieżki im się należą.",
       "Dziś wieczorem zorza nad portem, przez jakieś dziesięć minut.",
       "Kolejna aktualizacja aplikacji, kolejny abonament. Wyższa cena to nie nowa funkcja.",
       "Ta propozycja w ogóle pomija podwyżki czynszów. Nazywanie jej przystępną to gruba przesada.",
