@@ -14,6 +14,9 @@ module.exports = defineConfig({
   use: {
     baseURL: remote || "http://127.0.0.1:8767",
     reducedMotion: "reduce",
+    // The page picks its language from these, so the host cannot decide a test.
+    locale: "en-US",
+    timezoneId: "UTC",
     trace: "retain-on-failure",
   },
   projects: [

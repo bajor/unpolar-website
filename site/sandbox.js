@@ -36,66 +36,34 @@
   // The sketch takes input only while the header is at least this opaque; a
   // fainter sketch still draws, but a finger on it scrolls the page.
   const ACTIVE_OPACITY = 0.5;
-  const YES_NO = ["yes", "no"];
-  const KEYS = { y: "yes", n: "no" };
+  const copy = SKETCH_COPY[document.documentElement.lang];
   const CHOICE_KEYS = ["1", "2", "3"];
   const NEXT_QUESTION = "→";
-  // Each question starts with the answers most people would want to see.
-  const QUESTIONS = [
-    { text: "Is this post trying to make me angry?", answers: YES_NO, keep: ["no"] },
-    { text: "What tone does this post use?", answers: ["calm", "pointed", "hostile"],
-      keep: ["calm", "pointed"] },
-    { text: "How strongly does this post push an opinion?", answers: ["not at all", "somewhat", "strongly"],
-      keep: ["not at all", "somewhat"] },
-  ];
+  const QUESTIONS = copy.questions;
   // Full made-up distributions in each question's answer order. Integer
   // percentages sum to 100, so equality at the threshold is exact.
   // A calm post comes second, so even a narrow canvas shows one that stays.
   // About a minute of steps goes by before the first post comes round again.
   const POSTS = [
-    { author: "@north_wind", text: "Only idiots put pineapple on pizza. If you do, unfollow me. Now.",
-      answers: [[93, 7], [2, 5, 93], [2, 1, 97]] },
-    { author: "@fjord_morning", text: "Sunrise over the ice today. Quiet, cold and very blue.",
-      answers: [[3, 97], [97, 2, 1], [96, 2, 2]] },
-    { author: "@loud_takes", text: "If you disagree with this policy, do not bother replying. There is nothing to discuss.",
-      answers: [[88, 12], [2, 28, 70], [0, 1, 99]] },
-    { author: "@indent_notes", text: "I prefer tabs for indentation. If you use spaces, what works better for you?",
-      answers: [[4, 96], [96, 3, 1], [3, 96, 1]] },
-    { author: "@snow_owl", text: "Cardamom is the best spice for buns. I would choose it over cinnamon every time.",
-      answers: [[4, 96], [94, 4, 2], [1, 3, 96]] },
-    { author: "@cold_facts", text: "People asking for bike lanes are freeloaders. They should get off the road.",
-      answers: [[91, 9], [3, 6, 91], [5, 4, 91]] },
-    { author: "@aurora_notes", text: "Green lights over the harbour tonight, for about ten minutes.",
-      answers: [[2, 98], [98, 1, 1], [97, 2, 1]] },
-    { author: "@hot_take_harald", text: "Another app update, another subscription. A higher price is not a new feature.",
-      answers: [[24, 76], [10, 82, 8], [2, 10, 88]] },
-    { author: "@krill_kitchen", text: "That proposal ignores the rent increase entirely. Calling it affordable is a stretch.",
-      answers: [[18, 82], [12, 84, 4], [10, 12, 78]] },
-    { author: "@ice_shelf", text: "The library has a new reading corner by the window. Bring a blanket.",
-      answers: [[3, 97], [97, 2, 1], [98, 1, 1]] },
-    { author: "@winter_only", text: "Anyone defending these service cuts is a clown. Try living without the bus.",
-      answers: [[89, 11], [3, 8, 89], [4, 3, 93]] },
-    { author: "@berry_picker", text: "Cloudberries are finally ripe. Jam this weekend if the weather holds.",
-      answers: [[3, 97], [97, 2, 1], [97, 2, 1]] },
-    { author: "@comma_notes", text: "I use the Oxford comma to make lists clearer. When do you find a list reads better without it?",
-      answers: [[4, 96], [96, 3, 1], [3, 95, 2]] },
-    { author: "@polar_dad", text: "Fixed the sled with a bit of rope. The kids say it is faster now.",
-      answers: [[2, 98], [98, 1, 1], [96, 3, 1]] },
-    { author: "@rage_bait_daily", text: "Only a fool would trust that announcement. Stop making excuses for them.",
-      answers: [[95, 5], [1, 4, 95], [2, 1, 97]] },
-    { author: "@tundra_runner", text: "Ran 10k at minus 15. Eyelashes froze, mood excellent.",
-      answers: [[4, 96], [96, 3, 1], [98, 1, 1]] },
-    { author: "@dark_mode_or_die", text: "The new light theme gives me a headache. Please bring back the old dark mode.",
-      answers: [[12, 88], [20, 77, 3], [7, 4, 89]] },
-    { author: "@harbour_seal", text: "Fish soup at the market stall again. Same table, same view.",
-      answers: [[3, 97], [97, 2, 1], [96, 2, 2]] },
-  ];
-  const LABEL = "A sketch of unpolar with made-up posts that move on by themselves. Press Enter to "
-    + "add a filter or change its question. Press 1, 2 or 3 to toggle answers in order, or Y or N for "
-    + "yes or no. Use the up and down arrows to move through posts, and Escape to remove the filter. "
-    + "Click a dimmed post to show it. Use [ and ] to adjust the dim-total threshold. "
-    + "Selected answers are the ones you see; the others dim a post. "
-    + "Keep at least one answer selected and one not.";
+    ["@north_wind", [[93, 7], [2, 5, 93], [2, 1, 97]]],
+    ["@fjord_morning", [[3, 97], [97, 2, 1], [96, 2, 2]]],
+    ["@loud_takes", [[88, 12], [2, 28, 70], [0, 1, 99]]],
+    ["@indent_notes", [[4, 96], [96, 3, 1], [3, 96, 1]]],
+    ["@snow_owl", [[4, 96], [94, 4, 2], [1, 3, 96]]],
+    ["@cold_facts", [[91, 9], [3, 6, 91], [5, 4, 91]]],
+    ["@aurora_notes", [[2, 98], [98, 1, 1], [97, 2, 1]]],
+    ["@hot_take_harald", [[24, 76], [10, 82, 8], [2, 10, 88]]],
+    ["@krill_kitchen", [[18, 82], [12, 84, 4], [10, 12, 78]]],
+    ["@ice_shelf", [[3, 97], [97, 2, 1], [98, 1, 1]]],
+    ["@winter_only", [[89, 11], [3, 8, 89], [4, 3, 93]]],
+    ["@berry_picker", [[3, 97], [97, 2, 1], [97, 2, 1]]],
+    ["@comma_notes", [[4, 96], [96, 3, 1], [3, 95, 2]]],
+    ["@polar_dad", [[2, 98], [98, 1, 1], [96, 3, 1]]],
+    ["@rage_bait_daily", [[95, 5], [1, 4, 95], [2, 1, 97]]],
+    ["@tundra_runner", [[4, 96], [96, 3, 1], [98, 1, 1]]],
+    ["@dark_mode_or_die", [[12, 88], [20, 77, 3], [7, 4, 89]]],
+    ["@harbour_seal", [[3, 97], [97, 2, 1], [96, 2, 2]]],
+  ].map(([author, answers], index) => ({ author, answers, text: copy.posts[index] }));
 
   const container = document.getElementById("sandbox");
   const header = document.querySelector("header");
@@ -288,13 +256,13 @@
     const height = pillHeight(theme.text);
     const phase = reduceMotion.matches ? 1 : (p.millis() % RIPPLE_MS) / RIPPLE_MS;
     const grow = phase * RIPPLE_SPREAD;
-    const width = pillWidth(p, "+ Add filter", theme.text);
+    const width = pillWidth(p, copy.addFilter, theme.text);
     p.noFill();
     p.strokeWeight(2);
     p.stroke(tint(p, theme.accent, 160 * (1 - phase)));
     p.rect(PAD - grow, top - grow, width + 2 * grow, height + 2 * grow, height / 2 + grow);
-    pill(p, "+ Add filter", PAD, top, true, () => nextQuestion(p), theme.text);
-    const hint = "Try it out.";
+    pill(p, copy.addFilter, PAD, top, true, () => nextQuestion(p), theme.text);
+    const hint = copy.hint;
     p.textSize(theme.note);
     p.textStyle(p.NORMAL);
     p.noStroke();
@@ -410,7 +378,7 @@
   function verdictScore(post, question) {
     const scores = post.answers[question];
     const chance = Math.max(...scores);
-    return `${QUESTIONS[question].answers[scores.indexOf(chance)]} ${(chance / 100).toFixed(2)}`;
+    return `${QUESTIONS[question].answers[scores.indexOf(chance)]} ${copy.number(chance / 100)}`;
   }
 
   function verdictLayout(p, width) {
@@ -436,7 +404,7 @@
     p.fill(theme.muted);
     p.textAlign(p.RIGHT, p.TOP);
     p.text(score, box.x + box.width - INSET, y);
-    p.text(`Dim ${dimTotal(post)}% / ${state.threshold}% · ${status}`, box.x + box.width - INSET, bottom);
+    p.text(copy.verdict(dimTotal(post), state.threshold, status), box.x + box.width - INSET, bottom);
     p.textAlign(p.LEFT, p.TOP);
   }
 
@@ -570,7 +538,7 @@
     }
     const answers = QUESTIONS[state.question].answers;
     const key = event.key.toLowerCase();
-    const answer = KEYS[key] ?? answers[CHOICE_KEYS.indexOf(key)];
+    const answer = copy.keys[key] ?? answers[CHOICE_KEYS.indexOf(key)];
     if (event.key === "Enter" || event.key === " ") {
       nextQuestion(p);
     } else if (event.key === "Escape") {
@@ -676,7 +644,7 @@
     const canvas = p.canvas;
     canvas.tabIndex = 0;
     canvas.setAttribute("role", "img");
-    canvas.setAttribute("aria-label", LABEL);
+    canvas.setAttribute("aria-label", copy.label);
     listenPointer(p, canvas);
     listenWheel(p, canvas);
     // The sticky header never leaves the window, so the browser does not scroll

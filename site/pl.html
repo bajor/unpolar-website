@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>unpolar: twój własny filtr w Safari</title>
+<meta name="description" content="unpolar to darmowe rozszerzenie Safari i aplikacja Apple o otwartym kodzie, obecnie w trakcie prac nad R1, które przygaszają posty wskazane przez twój własny filtr za pomocą modelu działającego na urządzeniu.">
+<link rel="icon" href="images/unpolar-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="lang.js"></script>
+</head>
+<body>
+<div class="progress">
+  <nav class="lang" aria-label="Język">
+    <strong>PL</strong> / <a href="index.html?lang=en">ENG</a>
+  </nav>
+  <div id="progress" class="progress-bar"></div>
+</div>
+<header>
+  <h1>Twój własny filtr, dla ciebie.</h1>
+  <div id="sandbox" class="sandbox">
+    <p class="note">Z włączonym JavaScriptem możesz tu wypróbować filtr na kilku wymyślonych postach.</p>
+  </div>
+  <p class="note">To tylko pokaz działania unpolar, a nie sama aplikacja:
+  posty i odpowiedzi modelu są wymyślone.</p>
+</header>
+
+<div class="sheet">
+  <!-- ponytail: a placeholder, because unpolar has no beta or App Store listing yet;
+       make it a link to the listing when the beta ships. -->
+  <div class="beta">
+    <span class="beta-shadow"></span>
+    <picture>
+      <source srcset="images/unpolar-icon-dark.svg" media="(prefers-color-scheme: dark)">
+      <img class="app-icon" src="images/unpolar-icon.svg" width="1024" height="1024" alt="">
+    </picture>
+    <div class="beta-text">
+      <p>Beta unpolar już wkrótce.</p>
+      <span class="action">Beta w TestFlight wkrótce</span>
+    </div>
+  </div>
+  <div class="card intro">
+    <span class="card-surface"></span>
+    <p class="lead">unpolar to darmowe rozszerzenie Safari i aplikacja o otwartym
+    kodzie na Maca, iPhone’a i iPada. Zadajesz pytanie własnymi słowami, mały
+    model na twoim urządzeniu odpowiada na nie dla każdego posta, a unpolar przygasza
+    posty, których chcesz widzieć mniej. unpolar nie narzuca jednej definicji
+    szkodliwych treści: to ty decydujesz, czego nie chcesz oglądać.</p>
+    <p><strong>Twoje dane należą do ciebie.</strong> W planowanym pierwszym
+    wydaniu (R1) model działa na twoim urządzeniu, a unpolar nigdzie nie wysyła
+    niczego, co czytasz ani piszesz. Nie zbieramy danych użytkowników: żadnych
+    kont, analityki ani telemetrii.</p>
+    <p>Od R2 (planowanego po czerwcu 2027, w 100% darmowego i otwartego) unpolar
+    ma pozwalać na podłączenie na iOS, iPadOS i macOS <strong>dowolnego własnego
+    modelu</strong> (nie tylko basal), który mieści się w naszych limitach pamięci
+    urządzenia, rozmiaru pliku, kontekstu, opóźnień, bezpieczeństwa i kontraktu
+    decyzji. Także w R2, jeśli wyraźnie się na to zgodzisz, będzie można zbierać
+    własne przykłady na urządzeniu (linki, nazwy kont oraz imiona i nazwiska wykryte przez
+    unpolar są usuwane przed zapisem), opcjonalnie synchronizować zebrane wpisy
+    przez własny prywatny iCloud i eksportować lokalnie własny zbiór danych dla
+    siebie, za darmo dla każdego. Wszystkie płatne funkcje Premium (opcjonalne
+    zarządzane trenowanie modelu osobistego w naszej infrastrukturze) są
+    planowane na <strong>R3 lub później</strong>. Szczegóły w sekcjach
+    <a href="#r2">R2 i R3</a> oraz <a href="#privacy">Prywatność</a>.</p>
+    <p class="status"><strong>Stan na 11 grudnia 2026:</strong> R1 (lokalna
+    inferencja i filtrowanie) powstaje w publicznych repozytoriach na GitHubie;
+    nie ma jeszcze bety ani wersji w App Store (R1 zakończy się betą w Apple
+    TestFlight). Ta strona opisuje planowane pierwsze wydanie, a w części
+    „Plany na R2 i R3” to, co ma nastąpić po nim.</p>
+  </div>
+  <nav aria-label="Sekcje">
+    <a href="#how-it-works">Jak to działa</a>
+    <a href="#r2">R2 i R3</a>
+    <a href="#privacy">Prywatność</a>
+    <a href="#code">Kod</a>
+    <a href="#licenses">Licencje</a>
+  </nav>
+
+<main>
+<section id="how-it-works" class="card">
+  <span class="card-surface"></span>
+  <h2>Jak to działa</h2>
+  <ol>
+    <li><strong>Wybierz serwisy.</strong> Pierwsze wydanie obsługuje X i stronę
+    Instagrama w Safari, gdzie czyta opisy postów. Safari prosi o twoją zgodę dla
+    każdego serwisu, a każdy z nich możesz wyłączyć.</li>
+    <li><strong>Napisz filtr.</strong> Filtr to pytanie twoimi słowami, od dwóch
+    do pięciu odpowiedzi, wskazanie, które z nich przygaszają post, i jak pewny
+    musi być model. Wypróbuj w demo powyżej „Jakim tonem napisany jest ten
+    post?”: „spokojny”, „uszczypliwy” albo „wrogi”. Albo „Jak mocno ten post
+    forsuje opinię?”: „wcale”, „trochę” albo „mocno”. „Czy ten post próbuje mnie
+    rozzłościć?” ma odpowiedzi tak/nie. W demo zaznaczasz odpowiedzi, które
+    chcesz widzieć, a post jest przygaszany, gdy pozostałe odpowiedzi razem
+    przekraczają próg (domyślnie 80%): przy zaznaczonych „spokojny”
+    i „uszczypliwy” przygasają posty wrogie. Na początku każde pytanie
+    ma zaznaczone odpowiedzi, które większość osób chce widzieć. Próg zmienisz z klawiatury
+    klawiszami [ i ]. Przesuwanie posta nigdy nie zmienia wyniku filtrowania.
+    unpolar startuje bez żadnego filtra. Przykładowe szablony możesz edytować.
+    Pierwsze wydanie obsługuje tylko angielski i polski: filtr piszesz po
+    angielsku lub po polsku. Posty w innych językach też są czytane, ale nie są
+    obsługiwane.</li>
+    <li><strong>Czytaj jak zwykle.</strong> Na twoim urządzeniu model odpowiada
+    na pytanie dla każdego posta, a unpolar przygasza pasujące posty. Możesz
+    odkryć przygaszony post, zmienić lub usunąć filtr albo wyłączyć filtrowanie.
+    Odpowiedzi to przewidywania modelu, a nie weryfikacja faktów.</li>
+  </ol>
+
+  <h3>Modele działają na twoim urządzeniu (domyślne w R1: basal)</h3>
+  <p>Pierwsze wydanie (R1) opiera się na projekcie
+  <a href="https://github.com/rkinas/basal">basal</a> o otwartym kodzie —
+  dziękujemy jego autorom za swobodne udostępnienie szybkich, skalibrowanych
+  modeli decyzyjnych działających na urządzeniu na licencji Apache-2.0.
+  Domyślnie Mac uruchamia
+  <a href="https://huggingface.co/Remek/basal-omni-pico">basal-omni-pico</a>
+  (<a href="https://huggingface.co/Remek/basal-omni-pico-GGUF">Q8_0 GGUF</a>),
+  a iPhone i iPad pico-t, mniejszy model uzyskany z niego przez przycięcie
+  słownika, żeby zmieścił się w limitach pamięci rozszerzeń Safari.</p>
+</section>
+
+<section id="r2" class="card">
+  <span class="card-surface"></span>
+  <h2>Plany na R2 i R3</h2>
+  <h3>Twój feed. Twój model. Twoje dane. Twoje zasady.</h3>
+  <p>Pierwsze wydanie (R1) skupia się wyłącznie na inferencji na urządzeniu
+  z dołączonymi domyślnymi modelami basal. Drugie wydanie (R2), planowane po
+  czerwcu 2027, jest <strong>w 100% darmowe i otwarte</strong>: zmienia unpolar
+  w otwarte narzędzie, w którym możesz używać własnego zgodnego modelu oraz
+  zbierać i eksportować własne dane dla siebie. Wszystkie płatne funkcje Premium
+  są odłożone na <strong>R3 lub później</strong>.</p>
+  <h3>R2 (darmowe i otwarte)</h3>
+  <ul>
+    <li><strong>Własny model (nie tylko basal), za darmo — blokada projektowa
+    przed R2.</strong> W R2 będzie można samodzielnie podłączyć do unpolar na iOS,
+    iPadOS i macOS dowolny własny lub zewnętrzny model, bez płatności, konta
+    i zgody dewelopera, o ile spełnia wszystkie twarde limity urządzenia
+    i bezpieczeństwa (szczytowa pamięć handlera do 130 MB na iOS i 730 MB na
+    macOS, plik do 600 MB / 900 MB z mmap tylko do odczytu i bez przepakowywania
+    wag, zmieszczenie kontekstu, cel opóźnienia p95 5 s, zero kodu wykonywalnego
+    w paczkach modeli i deklaratywny kontrakt decyzji), a w każdej chwili można
+    go atomowo wycofać. <strong>Uwaga o przejrzystości:</strong> dokładna
+    architektura weryfikacji i importu dowolnych modeli innych niż basal to wciąż
+    ogólny plan obejmujący architekturę i silnik inferencji
+    (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/36-custom-model-verification-and-import.md">dokument 36</a>,
+    <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0071-r2-custom-model-import-and-free-local-collection-export.md">ADR-0071</a>,
+    <a href="https://github.com/bajor/unpolar-inference/blob/main/docs/r2-model-requirements.md">wymagania silnika</a>),
+    a jego dokończenie (zadanie <code>BYOM-01</code>) to twarda blokada przed
+    rozpoczęciem implementacji R2 — sam silnik inferencji trzeba w R2 dostosować
+    i to on (razem z
+    <a href="https://bajor.github.io/unpolar-performance/">unpolar performance</a>
+    i aplikacją) współdecyduje, które modele da się zaimportować.</li>
+    <li><strong>Zbieraj, synchronizuj i eksportuj własne dane, za darmo (za
+    zgodą).</strong> W R2 każdy, kto wyraźnie się zgodzi, będzie mógł oznaczać
+    posty, których chce widzieć mniej (minus/cofnij, w parze z jednym
+    przewiniętym postem), przy czym linki, nazwy kont oraz imiona i nazwiska wykryte
+    przez unpolar są usuwane na urządzeniu przed zapisem. Możesz przejrzeć i usunąć
+    każdy wiersz, opcjonalnie synchronizować tylko zebrane wpisy przez własną
+    prywatną bazę iCloud oraz podejrzeć i wyeksportować lokalnie swój zbiór
+    danych dla siebie (do własnego treningu otwartym frameworkiem treningowym
+    lub dowolnym zewnętrznym narzędziem) — za darmo, bez wysyłania czegokolwiek
+    do nas.</li>
+    <li><strong>Dodawaj własne serwisy, za darmo.</strong> Serwis bez wbudowanej
+    obsługi dodasz, wklejając dokument serwisu: krótki tekst, który mówi unpolar,
+    które części strony czytać.</li>
+    <li><strong>Za każdym razem ta sama odpowiedź, za darmo.</strong> Na jednym
+    urządzeniu, z tym samym modelem i bez aktualizacji aplikacji lub systemu
+    pomiędzy, ten sam post i filtr zawsze dają tę samą odpowiedź.</li>
+  </ul>
+  <h3>R3 lub później (opcjonalne płatne Premium)</h3>
+  <ul>
+    <li><strong>Zarządzane trenowanie osobiste, opcjonalne płatne Premium (R3 lub
+    później).</strong> Wszystkie płatne funkcje Premium przechodzą do R3 lub
+    później. Jeśli wolisz nie trenować modeli samodzielnie, opcjonalne płatne
+    Premium może wytrenować dla ciebie model osobisty w naszej infrastrukturze
+    z porcji danych, którą obejrzysz i wyraźnie potwierdzisz do wysłania. Każdy
+    wytrenowany model jest testowany na odłożonych oznaczeniach i dostarczany
+    tylko wtedy, gdy okaże się nie gorszy od modelu, z którego powstał, a każde
+    urządzenie możesz przełączyć na dowolny model osobisty dostarczony przez
+    Premium. <a href="#privacy">Prywatność</a> wyjaśnia, jak działają
+    zbieranie, lokalny eksport i opcjonalne wysyłanie do Premium w R3.</li>
+  </ul>
+</section>
+
+<section id="privacy" class="card">
+  <span class="card-surface"></span>
+  <h2>Prywatność</h2>
+  <p><strong>Lokalne filtrowanie nie wymaga zbierania danych.</strong> Planowane
+  pierwsze wydanie (R1) przetwarza posty wyłącznie na twoim urządzeniu, nie
+  gromadzi tego, co czytasz, i nie synchronizuje przez iCloud. Twoje posty
+  i filtry nie są wysyłane do klasyfikacji ani do nas, ani do innej usługi. Nie
+  otrzymujemy żadnych danych użytkowników: kont, analityki, telemetrii ani
+  treści raportów o
+  awariach.</p>
+  <h3>Opcjonalne darmowe zbieranie i lokalny eksport (R2)</h3>
+  <p>Od R2 zbieranie przykładów jest domyślnie wyłączone i wymaga wyraźnej zgody
+  na każdym urządzeniu; jest dostępne za darmo. Jeśli je włączysz, unpolar przed
+  zapisaniem wiersza usuwa na urządzeniu linki, nazwy kont oraz wykryte imiona i nazwiska.
+  Opcjonalna synchronizacja iCloud przenosi tylko zebrane wpisy w twojej
+  prywatnej bazie iCloud (nigdy filtry, przełączniki serwisów ani ustawienia)
+  i w każdej chwili można ją wyłączyć. Lokalny eksport zapisuje tylko porcję,
+  którą obejrzysz i potwierdzisz, do wybranego przez ciebie pliku; nic nie jest
+  wysyłane do nas.</p>
+  <h3>Opcjonalne zarządzane trenowanie Premium (R3 lub później)</h3>
+  <p>Przyszła płatna opcja Premium w R3 lub później może wysłać porcję danych,
+  którą obejrzysz i wyraźnie potwierdzisz, do naszej usługi treningowej, żeby
+  wytrenować twój model osobisty. Opłacenie Premium nigdy nie włącza zbierania
+  ani nie upoważnia do wysyłki. Zgoda na zbieranie nie jest zgodą na wysyłanie,
+  a każdy transfer wymaga potwierdzenia dokładnego celu i zawartości. Zawsze
+  możesz przestać zbierać, przejrzeć lub usunąć dane lokalne, wyeksportować je
+  lokalnie albo zażądać usunięcia wysłanych danych Premium, także po wygaśnięciu
+  Premium.</p>
+  <p>Demo na tej stronie również działa lokalnie i używa wyłącznie wymyślonych
+  postów i odpowiedzi. Nie wysyła do nas żadnych interakcji i nie korzysta
+  z analityki.</p>
+</section>
+
+<section id="code" class="card">
+  <span class="card-surface"></span>
+  <h2>Kod</h2>
+  <p>unpolar powstaje otwarcie na GitHubie na licencji Apache-2.0. Obecne
+  publiczne repozytoria z kodem, architekturą i pomiarami:</p>
+  <ul>
+    <li><a href="https://github.com/bajor/unpolar">bajor/unpolar</a>: aplikacja
+    Apple (macOS, iOS, iPadOS), rozszerzenie Safari, wspólne kontrakty
+    i narzędzia do pomiarów wydajności (R1 w trakcie prac).</li>
+    <li><a href="https://github.com/bajor/unpolar-inference">bajor/unpolar-inference</a>:
+    silnik decyzji na urządzeniu (<code>DecisionKit</code>), wersjonowany
+    kontrakt importu modeli, narzędzie <code>decisions</code> i benchmark
+    handlera Safari (R1 w trakcie prac).</li>
+    <li><a href="https://github.com/bajor/unpolar-architecture">bajor/unpolar-architecture</a>:
+    aktualna architektura, ADR-y, wymagania, zapisy pomiarów i plany dostarczania
+    R1/R2.</li>
+    <li><a href="https://github.com/bajor/unpolar-performance">bajor/unpolar-performance</a>:
+    limity urządzeń, postęp optymalizacji i raporty wydajności, publikowane pod
+    <a href="https://bajor.github.io/unpolar-performance/">bajor.github.io/unpolar-performance</a>.</li>
+    <li><a href="https://github.com/bajor/unpolar-website">bajor/unpolar-website</a>:
+    ta strona.</li>
+  </ul>
+  <p>Planowane repozytoria, jeszcze nieutworzone na GitHubie:
+  <code>unpolar-sites</code> (wtyczki i dokumenty serwisów),
+  <code>unpolar-training</code> (otwarty framework treningowy, R2+)
+  i <code>unpolar-premium</code> (zamknięta usługa zarządzanego trenowania
+  w chmurze, R3+).</p>
+</section>
+
+<section id="licenses" class="card">
+  <span class="card-surface"></span>
+  <h2>Licencje</h2>
+  <p>Cały kod aplikacji unpolar, silnik inferencji, darmowe zbieranie za zgodą
+  w R2, lokalny eksport, import własnych modeli, framework treningowy
+  i dokumentacja są na licencji
+  <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache-2.0</a>. Zamknięta
+  będzie tylko planowana opcjonalna płatna usługa zarządzanego trenowania Premium
+  w chmurze (R3 lub później) i jej integracja wysyłania i płatności w aplikacji.
+  Aplikacja jest darmowa i kompletna bez Premium.</p>
+  <p>R1 z wdzięcznością korzysta z projektu
+  <a href="https://github.com/rkinas/basal">basal</a> (Apache-2.0) i jego modelu
+  <a href="https://huggingface.co/Remek/basal-omni-pico">basal-omni-pico</a>
+  (<a href="https://huggingface.co/Remek/basal-omni-pico-GGUF">GGUF</a>,
+  Apache-2.0), który jest dostrojoną wersją
+  <a href="https://huggingface.co/Qwen/Qwen3.5-0.8B-Base">Qwen3.5-0.8B-Base</a>
+  (Apache-2.0). pico-t dziedziczy Apache-2.0 i zostanie opublikowany
+  otwarcie.</p>
+  <p>Szkice używają <a href="https://p5js.org/">p5.js</a> 1.11.13 na licencji
+  <a href="https://github.com/processing/p5.js/blob/v1.11.13/license.txt">LGPL-2.1</a>.</p>
+</section>
+</main>
+
+<footer>
+  <p>unpolar · Apache-2.0 ·
+  <a href="https://github.com/bajor/unpolar-website">Źródło tej strony</a></p>
+  <p>Styl strony mocno inspirowany
+  <a href="https://www.superlogical.com">superlogical.com</a>.</p>
+</footer>
+</div>
+<script src="vendor/p5.min.js"></script>
+<script src="tokens.js"></script>
+<script src="sketch-copy.js"></script>
+<script src="sandbox.js"></script>
+<script src="progress.js"></script>
+</body>
+</html>

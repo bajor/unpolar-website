@@ -60,7 +60,7 @@ header,
 }
 
 header {
-  padding-top: 3rem;
+  padding-top: 4.25rem;
   padding-bottom: 1rem;
   isolation: isolate;
 }
@@ -133,18 +133,18 @@ h1 {
   text-wrap: balance;
 }
 
-/* A band of the page's colour along the top of the window, with the progress
-   bar on its axis: progress.js draws the bar 0.75rem from the window's top and
-   sides, as superlogical's field stands 0.75rem from the window's edges, and
-   text scrolling up is cut 0.75rem below it, so no letter reaches the bar. The
-   beta card passes over the band (.beta). */
+/* A band of the page's colour along the top of the window: the language
+   switcher, and under it the bar progress.js draws, 0.75rem from the window's
+   sides, as superlogical's field stands 0.75rem from the window's edges. Text
+   scrolling up is cut 0.75rem below the bar, so no letter reaches it. The beta
+   card passes over the band (.beta). */
 .progress {
   position: fixed;
   top: 0;
   right: 0;
   left: 0;
   z-index: 1;
-  padding: 0.75rem;
+  padding: 0.375rem 0.75rem 0.75rem;
   background: var(--color-paper);
 }
 
@@ -157,6 +157,36 @@ h1 {
   border-radius: 0.375rem;
   touch-action: none;
   cursor: pointer;
+}
+
+/* The language switcher sits in the band, above the bar's right end. It is a
+   nav, so it undoes the section links' spacing. */
+.lang {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  margin: 0 0 0.25rem;
+  padding: 0;
+  line-height: 1.5rem;
+  color: var(--color-muted);
+}
+
+.lang a,
+.lang strong {
+  padding-inline: 0.25rem;
+}
+
+.lang a {
+  text-decoration: none;
+}
+
+.lang a:hover {
+  text-decoration: underline;
+}
+
+.lang strong {
+  color: var(--color-ink);
+  font-weight: 600;
 }
 
 /* Minimum viewing height; the sketch grows symmetrically for wrapped controls. */
@@ -235,7 +265,7 @@ h1 {
 
 /* A section a link jumps to stops cleanly below the progress band. */
 section {
-  scroll-margin-top: 2.75rem;
+  scroll-margin-top: 4rem;
 }
 
 /* Soft, borderless surfaces divide the copy below the beta card into distinct

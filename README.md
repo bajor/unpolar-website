@@ -7,7 +7,9 @@ unpolar's architecture is on GitHub:
 
 ## Rules
 
-The pages in `site/` are HTML and CSS. The site's own scripts run on p5.js:
+The pages in `site/` are HTML and CSS. `site/lang.js` picks the
+language and `site/sketch-copy.js` holds the sketch's words. The drawing
+scripts run on p5.js:
 the sketch `site/sandbox.js` at the top of the page, the progress bar
 `site/progress.js`, and `site/tokens.js`, which reads the colours and sizes
 both draw with. Pages hold no
@@ -17,6 +19,15 @@ carries makes the browser refuse anything else. Put images in `site/` and refer 
 paths, because GitHub Pages serves the site under `/unpolar-website/`. The house
 style (one font, at most three font sizes, at most four colours) and its
 sources are in [STYLE.md](STYLE.md).
+
+## Languages
+
+`site/index.html` is English and `site/pl.html` is Polish; change both together.
+The sketch's words for both are in `site/sketch-copy.js`. `site/lang.js` sends a
+visitor from `index.html` to `pl.html` when their browser asks for Polish first
+or their time zone is `Europe/Warsaw`; GitHub Pages cannot tell where a request
+comes from, and nothing is looked up. The `PL / ENG` switcher's choice wins over
+that guess and is kept in `localStorage`.
 
 ## Brand assets
 
