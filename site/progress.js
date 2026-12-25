@@ -2,12 +2,13 @@
 
 // The page's progress: a bar along the top of the window that fills as the
 // page scrolls down and empties as it scrolls back up; its outline is always
-// there. The fill is a gradient of Perlin noise between the page's colour and
-// its blue, the accent of the yes and no buttons, after Daniel Shiffman's noise
-// sketches for p5.js: noise in three dimensions, along the bar, across it and,
-// as the third, how far the page is scrolled, so the gradient shifts as the page
-// scrolls and comes back as it scrolls back. The seed is new on every visit. A
-// press or a drag on the bar scrolls the page.
+// there. The fill is a gradient of Perlin noise between a colour of the bear in
+// the app icon and the page's blue, the accent of "Add filter" and the yes and
+// no buttons, both far from the page's colour so the fill never fades into it,
+// after Daniel Shiffman's noise sketches for p5.js: noise in three dimensions,
+// along the bar, across it and, as the third, how far the page is scrolled, so
+// the gradient shifts as the page scrolls and comes back as it scrolls back.
+// The seed is new on every visit. A press or a drag on the bar scrolls the page.
 (() => {
   const CELL = 3; // px of the bar per noise sample; drawing it larger smooths between them
   const NOISE_SCALE = 0.012; // noise units per px of the bar
@@ -20,6 +21,9 @@
   const NOISE_SPAN = [0.14, 0.61];
   const OUTLINE_ALPHA = 150;
   const SEED_RANGE = 2 ** 31;
+  // The bear's colour, from images/unpolar-icon-dark.svg: in light mode the navy
+  // of its background, in dark mode the bear's white.
+  const BEAR = { light: "#1E2744", dark: "#FCFBF7" };
 
   const { readTheme, tint } = tokens;
   const container = document.getElementById("progress");
@@ -37,10 +41,10 @@
     return room > 0 ? Math.min(1, Math.max(0, scrollY / room)) : 0;
   }
 
-  // The colour at a place of the bar, from the page's colour to the blue.
-  function colourAt(p, [paper, blue], x, y, z) {
+  // The colour at a place of the bar, from the bear's colour to the blue.
+  function colourAt(p, [bear, blue], x, y, z) {
     const share = p.constrain(p.map(p.noise(x * NOISE_SCALE, y * NOISE_SCALE, z), ...NOISE_SPAN, 0, 1), 0, 1);
-    return [0, 1, 2].map((channel) => paper[channel] + (blue[channel] - paper[channel]) * share);
+    return [0, 1, 2].map((channel) => bear[channel] + (blue[channel] - bear[channel]) * share);
   }
 
   // The filled part, as wide as the page's scrolled share, with round ends.
@@ -53,7 +57,7 @@
     cells.height = Math.ceil(p.height / CELL) + 1;
     const context = cells.getContext("2d");
     const image = context.createImageData(cells.width, cells.height);
-    const colours = [theme.paper, theme.accent].map((hex) => p.color(hex).levels);
+    const colours = [BEAR[darkMode.matches ? "dark" : "light"], theme.accent].map((hex) => p.color(hex).levels);
     const z = scrollY * SCROLL_SCALE;
     for (let index = 0; index < cells.width * cells.height; index += 1) {
       const rgb = colourAt(p, colours, (index % cells.width) * CELL, Math.floor(index / cells.width) * CELL, z);

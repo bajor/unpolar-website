@@ -132,9 +132,12 @@ scrolls down and empties as it scrolls back up; its outline is always there,
 and its empty part is the page's colour. It takes the place of the browser's
 scrollbar while it runs (without JavaScript the browser's stays), and a press
 or a drag along it scrolls the page to the same share. The fill is a gradient
-of Perlin noise between the page's colour and its blue, `--color-paper` and
-`--color-accent`, the blue of the yes and no buttons, after Daniel Shiffman's
-noise sketches for p5.js: noise in three dimensions, along the bar, across it
+of Perlin noise between a colour of the bear in the app icon and the page's
+blue, `--color-accent`, the blue of "Add filter" and the yes and no buttons,
+both far from the page's colour so the fill never fades into it: the bear's
+colour is the navy `#1E2744` of the dark icon's background in light mode and
+the bear's white `#FCFBF7` in dark mode, a canvas colour, not a token. After
+Daniel Shiffman's noise sketches for p5.js: noise in three dimensions, along the bar, across it
 and, as the third, how far the page is scrolled, so the gradient shifts as the
 page scrolls and comes back as it scrolls back. The seed is new on every visit.
 Example: on a 1280px window the bar is 1256px wide, and scrolled halfway down
