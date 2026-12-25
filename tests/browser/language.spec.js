@@ -78,3 +78,19 @@ test("given the Polish yes-no question, the T key selects yes", async ({ page })
   await key(page, "t");
   await outcome(page, "@north_wind", "Wynik 7% / 80% · widoczny");
 });
+
+// Every card is as tall as the longest post, so one long translation pads them all.
+async function cardPitch(page) {
+  const rows = (await drawing(page)).filter(({ text }) => text.startsWith("@"));
+  const [first, second] = [...new Set(rows.map(({ y }) => y))];
+  return second - first;
+}
+
+test("given the same viewport, Polish post cards are as tall as English ones", async ({ page }) => {
+  await open(page);
+  const english = await cardPitch(page);
+  await page.evaluate(() => localStorage.setItem("unpolar-website-lang", "pl"));
+  await open(page);
+  await expect(page).toHaveURL(/pl\.html$/);
+  expect(await cardPitch(page)).toBe(english);
+});

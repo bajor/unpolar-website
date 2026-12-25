@@ -76,7 +76,7 @@ const SKETCH_COPY = {
       "W bibliotece przy oknie jest nowy kącik do czytania. Weźcie ze sobą koc.",
       "Każdy, kto broni tych cięć w komunikacji, to pajac. Niech spróbuje żyć bez autobusu.",
       "Moroszki wreszcie dojrzały. Jeśli pogoda dopisze, w weekend robię dżem.",
-      "W angielskich tekstach stawiam przecinek oksfordzki, bo wyliczenia są czytelniejsze. Kiedy według was lepiej się bez niego obejść?",
+      "Po angielsku stawiam przecinek oksfordzki, bo wyliczenia są czytelniejsze. Kiedy go pomijacie?",
       "Naprawiłem sanki kawałkiem sznurka. Dzieciaki twierdzą, że teraz jeżdżą szybciej.",
       "Tylko naiwniak uwierzy w ten komunikat. Przestańcie ich wreszcie usprawiedliwiać.",
       "Przebiegłem 10 km przy minus 15. Rzęsy zamarzły, humor dopisuje.",
