@@ -207,3 +207,45 @@ test("given question text over an upper post, tapping it cannot select that post
   await tap(page, question.text);
   expect((await geometry(page)).axis).toBeCloseTo(before.axis, 1);
 });
+
+test("given the top progress band, it is symmetric around the bar with a theme-aware fade and transparent language switcher below it", async ({ page }) => {
+  const band = await page.locator(".progress").boundingBox();
+  const bar = await page.locator("#progress").boundingBox();
+  const fade = await page.locator(".progress-fade").boundingBox();
+  const lang = await page.locator(".lang").boundingBox();
+  const topGap = bar.y - band.y;
+  const bottomGap = (band.y + band.height) - (bar.y + bar.height);
+  expect(topGap).toBeGreaterThan(0);
+  expect(bottomGap).toBeCloseTo(topGap, 2);
+  expect(fade.y).toBeCloseTo(band.y + band.height, 2);
+  expect(fade.width).toBeCloseTo(band.width, 2);
+  expect(fade.height).toBeGreaterThan(0);
+  expect(lang.y).toBeGreaterThanOrEqual(band.y + band.height);
+  expect(lang.x + lang.width).toBeCloseTo(bar.x + bar.width, 2);
+
+  const styles = await page.evaluate(() => {
+    const fadeStyle = getComputedStyle(document.querySelector(".progress-fade"));
+    const langStyle = getComputedStyle(document.querySelector(".lang"));
+    return {
+      dark: matchMedia("(prefers-color-scheme: dark)").matches,
+      fadePointerEvents: fadeStyle.pointerEvents,
+      fadeBackgroundImage: fadeStyle.backgroundImage,
+      fadeFilter: fadeStyle.filter,
+      langBackgroundColor: langStyle.backgroundColor,
+      langBackgroundImage: langStyle.backgroundImage,
+    };
+  });
+  expect(styles.fadePointerEvents).toBe("none");
+  expect(styles.fadeBackgroundImage).toContain("linear-gradient");
+  if (styles.dark) {
+    expect(styles.fadeFilter).toContain("brightness(0)");
+  } else {
+    expect(styles.fadeFilter).toBe("none");
+  }
+  expect(styles.langBackgroundColor).toBe("rgba(0, 0, 0, 0)");
+  expect(styles.langBackgroundImage).toBe("none");
+
+  await page.evaluate(() => window.scrollTo(0, 200));
+  const scrolledLang = await page.locator(".lang").boundingBox();
+  expect(scrolledLang.y + scrolledLang.height).toBeLessThanOrEqual(band.y + band.height);
+});

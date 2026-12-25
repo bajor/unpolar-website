@@ -118,12 +118,16 @@ not. `tests/browser/` verifies real rendering in Chromium and mobile WebKit.
 
 **The progress bar** (`site/progress.js`, on p5.js) runs along the top of the
 window, 0.75rem from its top and sides, as superlogical's field stands 0.75rem from the
-window's edges, and 0.75rem tall. It lies in a band of the page's colour that
-holds the language switcher `PL / EN` below the bar's right end, in the note
-size, the current language in ink and the other muted. Text scrolling up is cut
-0.375rem below the switcher, so no letter reaches it; the beta card, the one thing with a background of its own, passes
-over the band and the bar; and a section a link jumps to stops below the
-band. It fills from the left as the page
+window's edges, and 0.75rem tall. It lies on the vertical axis of a symmetric
+band of the page's colour (`0.75rem` above and `0.75rem` below the bar). Just
+below the band, `.progress-fade` adds a light paper gradient in light mode and
+a black shadow (`filter: brightness(0)` at `opacity: 0.9`) in dark mode, and
+the language switcher `PL / EN` sits at the top of the page below the band's
+right end as plain text without a background (scrolling away under the band so
+it never collides with text on narrow screens), in the note size, the current
+language in ink and the other muted. The beta card, the one thing with a
+background of its own, passes over the band, the fade and the bar; and a
+section a link jumps to stops below them. It fills from the left as the page
 scrolls down and empties as it scrolls back up; its outline is always there,
 and its empty part is the page's colour. It takes the place of the browser's
 scrollbar while it runs (without JavaScript the browser's stays), and a press
@@ -142,8 +146,10 @@ token has alpha, so `.beta-shadow`, an empty layer with the card's shape under
 it, casts the shadow in `--color-ink` at full strength and fades as a whole,
 to `opacity: 0.22`. In dark mode the ink is light and no token is darker than
 the page, so a shadow in a token would be a light halo or would not show;
-there `filter: brightness(0)` turns the shadow black, at 0.9. This black is the
-one exception to rule 3: a colour outside the tokens, only in this shadow.
+there `filter: brightness(0)` turns the shadow black, at 0.9 (the same filter
+turns `.progress-fade` into a black shadow below the progress band in dark
+mode). This black is the one exception to rule 3: a colour outside the tokens,
+only in dark-mode shadows.
 Example: in light mode the shadow is at most 22 % ink, just below the card's
 bottom edge, and is gone 3.5rem below it; in dark mode the page just below
 the card goes from `#050f1a` to nearly black.
