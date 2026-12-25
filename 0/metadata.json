@@ -1,0 +1,38 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01MAQAEQ6ZNB3NH6R9QTD7R3TF",
+  "session_id": "0de5b9fd-6d74-4689-8db0-74dd885c8de8",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-25T19:22:14.124817Z",
+  "branch": "main",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "site/sketch-copy.js",
+    "tests/browser/language.spec.js"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-opus-5-5",
+  "turn_id": "12155b31e0a1",
+  "compact_transcript_start": 0,
+  "token_usage": {
+    "input_tokens": 24,
+    "cache_creation_tokens": 99181,
+    "cache_read_tokens": 1013898,
+    "output_tokens": 4848,
+    "api_call_count": 12
+  },
+  "redaction": {
+    "replacements": 2,
+    "layers": {
+      "betterleaks": 2,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}

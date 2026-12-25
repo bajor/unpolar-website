@@ -1,0 +1,1 @@
+czemu w przykladach postow w jezyku polslim jest jedrn enter/blank line wiecej? jak prxelaczam pl/en to to kluje w oczy - napraw commit to main push
