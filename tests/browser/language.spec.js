@@ -107,3 +107,10 @@ test("given a phone in portrait, Polish post cards are as tall as English ones",
     expect(await cardPitchIn(page, "pl"), `${width} px wide`).toBe(await cardPitchIn(page, "en"));
   }
 });
+
+test("given both demo translations, the longest posts have the same number of characters", async ({ page }) => {
+  await open(page);
+  const longest = await page.evaluate(() => ["en", "pl"].map((lang) =>
+    Math.max(...SKETCH_COPY[lang].posts.map((text) => [...text].length))));
+  expect(longest[1], "longest Polish post").toBe(longest[0]);
+});
