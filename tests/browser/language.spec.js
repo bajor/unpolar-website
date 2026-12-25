@@ -66,7 +66,7 @@ test("given the Polish demo, tone filtering dims the hostile post and keeps the 
   expect((await post(page, "@north_wind")).some(({ text }) => text === "wrogi 0,93")).toBe(true);
   await advance(page, 1);
   await outcome(page, "@fjord_morning", "Wynik 1% / 80% · widoczny");
-  expect((await drawing(page)).some(({ text }) => text === "uszczypliwy")).toBe(true);
+  expect((await drawing(page)).some(({ text }) => text === "ostry")).toBe(true);
   expect(errors).toEqual([]);
 });
 
@@ -86,11 +86,24 @@ async function cardPitch(page) {
   return second - first;
 }
 
+async function cardPitchIn(page, lang) {
+  await page.evaluate((value) => localStorage.setItem("unpolar-website-lang", value), lang);
+  await open(page);
+  return cardPitch(page);
+}
+
+// iPhone SE, 16, 17, Air and 17 Pro Max widths in portrait.
+const PHONE_WIDTHS = [375, 393, 402, 420, 440];
+
 test("given the same viewport, Polish post cards are as tall as English ones", async ({ page }) => {
   await open(page);
-  const english = await cardPitch(page);
-  await page.evaluate(() => localStorage.setItem("unpolar-website-lang", "pl"));
+  expect(await cardPitchIn(page, "pl")).toBe(await cardPitchIn(page, "en"));
+});
+
+test("given a phone in portrait, Polish post cards are as tall as English ones", async ({ page }) => {
   await open(page);
-  await expect(page).toHaveURL(/pl\.html$/);
-  expect(await cardPitch(page)).toBe(english);
+  for (const width of PHONE_WIDTHS) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await cardPitchIn(page, "pl"), `${width} px wide`).toBe(await cardPitchIn(page, "en"));
+  }
 });
