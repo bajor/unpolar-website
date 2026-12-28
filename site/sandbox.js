@@ -686,6 +686,7 @@
       if (container.clientWidth === p.width) {
         return;
       }
+      theme = readTheme();
       fitCanvas(p);
     };
   }, container);

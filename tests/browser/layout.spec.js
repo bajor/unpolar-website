@@ -255,12 +255,23 @@ test("given desktop and phone viewports, the reading column widens and keeps its
 
   await page.setViewportSize({ width: 1280, height: 900 });
   const desktop = await paragraph.boundingBox();
-  expect(desktop.width).toBeGreaterThanOrEqual(660);
-  expect(desktop.x).toBeGreaterThan(240);
+  expect(desktop.width).toBeGreaterThanOrEqual(900);
+  expect(desktop.x).toBeCloseTo(172.5, 0);
+  const title = page.getByRole("heading", { level: 1 });
+  const desktopTitle = await title.boundingBox();
+  await frame(page);
+  const desktopPost = (await post(page, "@north_wind"))[0];
   expect(desktop.x + desktop.width / 2).toBeCloseTo(640, 0);
 
   await page.setViewportSize({ width: 390, height: 844 });
   const phone = await paragraph.boundingBox();
+  const phoneTitle = await title.boundingBox();
+  expect(desktopTitle.height).toBeGreaterThan(50);
+  expect(phoneTitle.width).toBeLessThan(desktopTitle.width);
+  await expect.poll(async () => {
+    await frame(page);
+    return (await post(page, "@north_wind"))[0].width;
+  }).toBeLessThan(desktopPost.width / 1.25);
   expect(phone.x).toBeCloseTo(44, 0);
   expect(phone.x + phone.width).toBeCloseTo(346, 0);
 });
