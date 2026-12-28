@@ -3,3 +3,15 @@ __pycache__/
 node_modules/
 test-results/
 playwright-report/
+
+# Local agent configuration and generated integration files.
+/.claude/settings.local.json
+/.cursor/hooks.json
+/.cursor/skills/entire-search/SKILL.md
+/.entire/stream-guide.md
+/.factory/settings.json
+/.factory/skills/entire-search/SKILL.md
+/.github/hooks/entire.json
+/.github/skills/entire-search/SKILL.md
+/.opencode/plugin/entire.ts
+/.pi/extensions/entire-stream.ts

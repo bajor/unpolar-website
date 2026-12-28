@@ -51,11 +51,11 @@ a:hover {
   text-decoration-color: currentColor;
 }
 
-/* A 64ch column, in boxes as wide as the window, so the sheet covers the
-   header edge to edge. */
+/* Keep the column at most 46rem wide and the sheet wide enough to cover
+   the header edge to edge. */
 header,
 .sheet {
-  padding-inline: max(1.5rem, calc((100% - 64ch) / 2));
+  padding-inline: max(1.5rem, calc((100% - 46rem) / 2));
   background: var(--color-paper);
 }
 
