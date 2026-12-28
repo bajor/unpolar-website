@@ -249,3 +249,18 @@ test("given the top progress band, it is symmetric around the bar with a theme-a
   const scrolledLang = await page.locator(".lang").boundingBox();
   expect(scrolledLang.y + scrolledLang.height).toBeLessThanOrEqual(band.y + band.height);
 });
+
+test("given desktop and phone viewports, the reading column widens and keeps its phone gutters", async ({ page }) => {
+  const paragraph = page.locator(".intro .lead");
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const desktop = await paragraph.boundingBox();
+  expect(desktop.width).toBeGreaterThanOrEqual(660);
+  expect(desktop.x).toBeGreaterThan(240);
+  expect(desktop.x + desktop.width / 2).toBeCloseTo(640, 0);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const phone = await paragraph.boundingBox();
+  expect(phone.x).toBeCloseTo(44, 0);
+  expect(phone.x + phone.width).toBeCloseTo(346, 0);
+});
