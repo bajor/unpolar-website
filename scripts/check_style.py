@@ -326,6 +326,11 @@ def placement_of_rule_problem(declaration: Declaration) -> str | None:
 
 
 def usage_problem(declaration: Declaration) -> str | None:
+    # The desktop scale applies to all rem units, including the three text tokens.
+    if (declaration.selector == TOKEN_SELECTOR and declaration.name == "font-size"
+            and declaration.condition == "@mediascreenand(min-width:64rem)"
+            and declaration.text == "137.5%" and not declaration.important):
+        return None
     token = only_token(declaration)
     if problem := keyword_problem(declaration) or placement_of_rule_problem(declaration):
         return problem

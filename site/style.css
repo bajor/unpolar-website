@@ -21,6 +21,13 @@
   }
 }
 
+/* Scale the page and the canvas typography together on wide screens. */
+@media screen and (min-width: 64rem) {
+  :root {
+    font-size: 137.5%;
+  }
+}
+
 /* Browser defaults add no font, size or colour: every element inherits them. */
 *, *::before, *::after {
   box-sizing: border-box;
