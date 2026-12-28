@@ -103,8 +103,7 @@ REFUSED_CSS_FUNCTIONS = frozenset({"image-set", "-webkit-image-set", "src"})
 SHOWN_LENGTH = 60
 USAGE_ERROR = 2
 PAGES_HOST = "bajor.github.io"
-STALE_SITE_BASE_PATH = "/unpolar"
-CURRENT_SITE_BASE_PATH = "/unpolar-website/"
+STALE_SITE_PATHS = {"unpolar", "unpolar-website"}
 
 
 class Kind(Enum):
@@ -299,7 +298,7 @@ def css_problems(css: bytes) -> tuple[list[str], list[str]]:
 def local_problem(url: str, source: Path, site: Path, pages: dict[Path, Page]) -> str | None:
     parts = urlsplit(url)
     if parts.path.startswith("/"):
-        return f"root-absolute path {url}; GitHub Pages serves the site under {CURRENT_SITE_BASE_PATH}"
+        return f"root-absolute path {url}; use a relative path"
     target = (source.parent / unquote(parts.path)).resolve() if parts.path else source
     if site not in target.parents:
         return f"{url} leaves the site"
@@ -314,9 +313,8 @@ def local_problem(url: str, source: Path, site: Path, pages: dict[Path, Page]) -
 
 def stale_site_url_problem(url: str) -> str | None:
     parts = urlsplit(re.sub(r"[\t\n\r]", "", url).strip())
-    if parts.hostname and parts.hostname.lower() == PAGES_HOST:
-        if parts.path == STALE_SITE_BASE_PATH or parts.path.startswith(f"{STALE_SITE_BASE_PATH}/"):
-            return f"stale website URL {url}; GitHub Pages serves the site under {CURRENT_SITE_BASE_PATH}"
+    if parts.hostname == PAGES_HOST and parts.path.lstrip("/").partition("/")[0] in STALE_SITE_PATHS:
+        return f"stale website URL {url}; use https://unpolar.app/"
     return None
 
 
