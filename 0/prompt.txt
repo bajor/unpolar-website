@@ -1,0 +1,10 @@
+przeczytaj repo wyzej unpolar-architexture, zakrualizuj strone z tym co jest olanowane na kolejne releasy, badz szczery jesli chodzi onwszysrko szczegopnieblrywstnksc dsnych i otwartosc projektu       to np zbyt techniczne i za bardzo wchodzace w szczegoly ibtez powinn byc pozniej (nie mowie ze zeob dokladnie tak tylko chce nadac high level kierunek zmiany tresci w tych kafelakach) :  nie tylko basal), który mieści się w naszych limitach pamięci urządzenia, rozmiaru pliku, kontekstu, opóźnień, bezpieczeństwa i kontraktu decyzji. Także w R2, jeśli wyraźnie się na to zgodzisz, będzie można zbierać własne przykłady na urządzeniu (linki, nazwy kont oraz imiona i nazwiska wykryte przez unpolar są usuwane przed zapisem), opcjonalnie synchronizować zebrane wpisy przez własny prywatny iCloud i eksportować lokalnie własny zbiór danych dla siebie, za darmo dla każdego. Wszystkie płatne funkcje Premium (opcjonalne zarządzane trenowanie modelu osobistego w naszej infrastrukturze) są planowane na R3 lub później. Szczegóły w sekcjach R2 i R3 oraz Prywatność.
+Stan na 11 grudnia 2026: R1 (lokalna inferencja i filtrowanie) powstaje w publicznych repozytoriach na GitHubie; nie ma jeszcze bety ani wersji w App Store (R1 zakończy się betą w Apple TestFlight). Ta strona opisuje planowane pierwsze wydanie, a w części „Plany na R2 i R3” to, co ma nastąpić po nim.           zsynchronizuj to z unpolar architecture i zeob to prostezhm jezukiem i brdziej lrzystepnie ale nie rezygnuj z tlumaczenia z tego co sie dzieje z danymi uzytkownika   jaki kiedy bedzie model boznesowy (personalne modele ale zawsze opcja by treniwac samemu) etc . dodsj rowniez ze inne orzegladarki i platformy tez planowane
+
+---
+
+commt to main push merge
+
+---
+
+continur
