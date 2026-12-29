@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>unpolar: your own filter for Safari</title>
-<meta name="description" content="unpolar is a free, open-source Safari extension and Apple app in active R1 development that dims the posts your own filter marks with an on-device model.">
+<meta name="description" content="We’re building a free Safari filter for Mac, iPhone and iPad. You decide which posts to dim. The model runs on your device.">
 <link rel="icon" href="images/unpolar-icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <script src="lang.js"></script>
@@ -37,41 +37,25 @@
       <img class="app-icon" src="images/unpolar-icon.svg" width="1024" height="1024" alt="">
     </picture>
     <div class="beta-text">
-      <p>The unpolar beta is coming soon.</p>
-      <span class="action">TestFlight beta coming soon</span>
+      <p>First release in development</p>
+      <span class="action">TestFlight beta</span>
     </div>
   </div>
   <div class="card intro">
     <span class="card-surface"></span>
-    <p class="lead">unpolar is a free, open-source Safari extension and app for
-    Mac, iPhone and iPad. You ask a question in your own words, a small model on
-    your device asks it of every post, and unpolar dims the posts you chose to
-    see less of. unpolar does not impose one definition of harmful content:
-    you decide what you do not want to see.</p>
-    <p><strong>Your data is yours.</strong> In the planned first release (R1),
-    the model runs on your device, and unpolar sends nothing you read or write
-    anywhere. We collect no user data: no account, no analytics, no
-    telemetry.</p>
-    <p>From R2 (planned after June 2027, 100% free and open source), unpolar is
-    designed to let you plug in <strong>any custom model</strong> (not only basal)
-    on iOS, iPadOS and macOS that meets our device memory, file-size, context,
-    latency, safety and decision-contract limits. Also in R2, if you explicitly
-    opt in, you will be able to collect your own examples on device (with links,
-    handles and names unpolar finds removed before storage), optionally sync
-    collected records through your own private iCloud, and export your own
-    dataset locally for yourself, free for everyone. All paid Premium features
-    (optional managed cloud training of a personal model on our infrastructure)
-    are planned for <strong>R3 or later</strong>. Details are under
-    <a href="#r2">R2 and R3</a> and <a href="#privacy">Privacy</a>.</p>
-    <p class="status"><strong>Status, 11 December 2026:</strong> R1 (local
-    inference and filtering) is actively being built in public repositories on
-    GitHub; there is no beta or App Store download yet (R1 concludes with an
-    Apple TestFlight beta). This page describes the planned first release and,
-    under “Planned for R2 and R3”, what is designed to follow it.</p>
+    <p class="lead">Want to see fewer posts that try to make you angry?
+    Ask unpolar “Is this post trying to make me angry?” and choose to dim
+    posts when the answer is “yes”. You can reveal any post. Only your view
+    changes.</p>
+    <p>We’re building a free, open-source app and Safari extension for Mac,
+    iPhone and iPad. <strong>A model on your device checks each post.</strong>
+    We don’t see what you read or the filters you write.</p>
+    <p class="status"><strong>29 December 2026</strong> · We’re working on the
+    first release (R1). The app isn’t on TestFlight or the App Store yet.</p>
   </div>
   <nav aria-label="Sections">
     <a href="#how-it-works">How it works</a>
-    <a href="#r2">R2 and R3</a>
+    <a href="#r2">Plans</a>
     <a href="#privacy">Privacy</a>
     <a href="#code">Code</a>
     <a href="#licenses">Licenses</a>
@@ -80,176 +64,116 @@
 <main>
 <section id="how-it-works" class="card">
   <span class="card-surface"></span>
-  <h2>How it works</h2>
+  <h2>How the first version will work</h2>
   <ol>
-    <li><strong>Choose sites.</strong> The first release supports X and the
-    Instagram website in Safari, where it reads post captions. Safari asks
-    your permission for each site, and you can switch any site off.</li>
-    <li><strong>Write a filter.</strong> A filter is a question in your words,
-    two to five answers, which of them dim a post, and how sure the model
-    must be. Try “What tone does this post use?” in the demo above: “calm”,
-    “pointed”, or “hostile”. Or try “How strongly does this post push an
-    opinion?”: “not at all”, “somewhat”, or “strongly”. “Is this post trying to
-    make me angry?” has yes/no answers. In the demo, you select the answers
-    you want to see, and a post is dimmed when the other answers add up to
-    more than the threshold (80% by default): with “calm” and “pointed”
-    selected, hostile posts dim. Each question starts with the answers most
-    people want to see. Use [ and ] to adjust the threshold with a keyboard.
-    Moving a post never changes its filtering state.
-    unpolar starts with no filter. You can edit the example templates. The
-    first release supports only English and Polish: you write a filter in
-    English or Polish. Posts in other languages are still read, but they are not
-    supported.</li>
-    <li><strong>Read as usual.</strong> On your device, the model answers your
-    question for each post and unpolar dims the posts that match. You can
-    reveal a dimmed post, change or delete the filter, or turn filtering off.
-    The answers are a model's predictions, not fact checks.</li>
+    <li><strong>Choose sites.</strong> We plan to start with X and Instagram
+    in Safari. You’ll give permission to read post text or captions on each
+    site separately. You can turn access off at any time.</li>
+    <li><strong>Write your own filter.</strong> Ask a question in English or
+    Polish, give two to five possible answers and choose which ones should
+    dim a post. You decide how confident the model needs to be. No filters
+    are active when you start.</li>
+    <li><strong>Stay in control.</strong> The model can be wrong. You can
+    reveal a post, change the question or turn off the filter. unpolar
+    doesn’t check whether a post is true.</li>
   </ol>
-
-  <h3>Models run on your device (R1 defaults powered by basal)</h3>
-  <p>The first release (R1) is powered by the open-source
-  <a href="https://github.com/rkinas/basal">basal</a> project — thank you to
-  its authors for making fast, calibrated on-device decision models openly
-  available under Apache-2.0. By default, a Mac runs
-  <a href="https://huggingface.co/Remek/basal-omni-pico">basal-omni-pico</a>
-  (<a href="https://huggingface.co/Remek/basal-omni-pico-GGUF">Q8_0 GGUF</a>),
-  and an iPhone or iPad runs pico-t, a smaller model derived from it by
-  trimming its vocabulary to fit Safari extension memory limits.</p>
+  <p>In the demo above, select the answers you want to see. For the tone
+  question, leave “calm” and “pointed” selected to dim hostile posts.
+  Use [ and ] to adjust the confidence threshold (80% by default).</p>
 </section>
 
 <section id="r2" class="card">
   <span class="card-surface"></span>
-  <h2>Planned for R2 and R3</h2>
-  <h3>Your feed. Your model. Your data. Your rules.</h3>
-  <p>The first release (R1) focuses exclusively on on-device inference with the
-  bundled basal defaults. The second release (R2), planned for after June 2027,
-  is <strong>100% free and open source</strong>: it turns unpolar into an open
-  tool where you can bring your own compliant model and collect and export your
-  own data for yourself. All paid Premium features are deferred to
-  <strong>R3 or later</strong>.</p>
-  <h3>R2 (free and open source)</h3>
+  <h2>What we’re planning after the first release</h2>
+  <p>We plan to keep every feature in R1–R7 free. The order and scope
+  of these releases may change.</p>
   <ul>
-    <li><strong>Bring your own model (not only basal), free — design blocker
-    before R2.</strong> In R2 you will be able to plug any custom or
-    third-party model into unpolar on iOS, iPadOS and macOS independently,
-    without payment, an account or developer approval, provided it passes all
-    hard device and safety limits (handler peak memory up to 130 MB on iOS and
-    730 MB on macOS, file size up to 600 MB / 900 MB with read-only mmap and no
-    weight repacking, context fit, 5 s p95 latency target, zero executable code
-    in model bundles, and a declarative decision contract) and roll back
-    atomically at any time. <strong>Transparency note:</strong> the exact
-    verification and import architecture for arbitrary non-basal models is
-    still a high-level plan across the architecture and inference engine
-    (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/36-custom-model-verification-and-import.md">document 36</a>,
-    <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0071-r2-custom-model-import-and-free-local-collection-export.md">ADR-0071</a>,
-    <a href="https://github.com/bajor/unpolar-inference/blob/main/docs/r2-model-requirements.md">engine requirements</a>)
-    and finishing it (ticket <code>BYOM-01</code>) is a hard blocker before R2
-    implementation begins — the inference engine itself must be adapted in R2
-    and co-determines (together with
-    <a href="https://bajor.github.io/unpolar-performance/">unpolar performance</a>
-    and the app) which models can be imported.</li>
-    <li><strong>Collect, sync and export your own data, free (opt-in).</strong>
-    In R2, anyone who explicitly opts in can mark posts they want to see less
-    of (minus/undo, paired with one scrolled-past post), with links, handles
-    and names unpolar finds removed on device before storage. You can view and
-    delete every row, optionally sync only collected records through your own
-    private iCloud database, and preview and export your dataset locally for
-    yourself (for your own training with the open-source training framework or
-    any external tool) — free, without sending anything to us.</li>
-    <li><strong>Add your own sites, free.</strong> Add a site unpolar has no
-    built-in support for by pasting a site document, a short text that tells
-    unpolar which parts of the page to read.</li>
-    <li><strong>The same answer every time, free.</strong> On one device, with
-    the same model and no app or system update in between, the same post and
-    filter always give the same answer.</li>
+    <li><strong>R2 and R3 · Faster filtering.</strong> In R2 we plan to use
+    our own engine, the software that runs models on your device. Our goal is to ship R2
+    before our talk in June 2027. In R3 we’ll focus on improving speed on Mac
+    and iPad.</li>
+    <li><strong>R4 · More browsers.</strong> We plan to support Chrome and
+    Firefox on Windows 11, Macs with Apple silicon and Linux. We also want
+    to support Firefox on Android, which may come later.</li>
+    <li><strong>R5 · Your own models and more sites.</strong> We want you to
+    be able to add support for new sites and import your own model. The app
+    will check that it fits your device and can answer filter questions.</li>
+    <li><strong>R6 · Improving models in public.</strong> We plan to train
+    models on public datasets and publish the results along with instructions
+    for repeating the training.</li>
+    <li><strong>R7 · A model tailored to you.</strong> You’ll be able to save
+    examples and use them to train a personal model on your own computer,
+    outside the app. We’ll provide free, open-source tools for this.</li>
   </ul>
-  <h3>R3 or later (optional paid Premium)</h3>
-  <ul>
-    <li><strong>Managed personal training, optional paid Premium (R3 or later).</strong>
-    All paid Premium features move to R3 or later. If you prefer not to train
-    models yourself, optional paid Premium may train a personal model for you
-    on our infrastructure from a batch you preview and explicitly confirm to
-    upload. Each trained model is tested on held-out marks and delivered only
-    if it is shown to be no worse than the model it came from, and you can
-    switch each device to any personal model Premium delivered to you.
-    <a href="#privacy">Privacy</a> explains how collection, local export and
-    optional R3 Premium uploads work.</li>
-  </ul>
+  <h3>What might cost money?</h3>
+  <p>For R8 we’re considering a service for people who prefer to have us train
+  their model. You’d pay once per run on our servers, with no subscription.
+  We’d use the same public tools. <strong>Filtering and training your own
+  model will always be free.</strong> The service is still an idea.</p>
 </section>
 
 <section id="privacy" class="card">
   <span class="card-surface"></span>
-  <h2>Privacy</h2>
-  <p><strong>Local filtering needs no data collection.</strong> The planned
-  first release (R1) processes posts strictly on your device, without keeping
-  a collection of what you read and without iCloud sync. Your posts and filters
-  are not sent to us or another service for classification. We receive no user
-  data: no account, analytics, telemetry or crash content.</p>
-  <h3>Optional free collection and local self-export (R2)</h3>
-  <p>Starting in R2, collecting examples is off by default and strictly opt-in
-  on each device, available for free. If you turn it on, unpolar redacts links,
-  handles and detected names on your device before storing a row. Optional
-  iCloud sync carries only collected records in your own private iCloud
-  database (never your filters, site switches or settings) and can be switched
-  off at any time. Local self-export writes only the batch you preview and
-  confirm to a file destination you choose; nothing is sent to us.</p>
-  <h3>Optional Premium managed training (R3 or later)</h3>
-  <p>A future paid Premium option in R3 or later may send a batch you preview
-  and explicitly confirm to our training service to train your personal model.
-  Paying for Premium never enables collection or authorizes an upload. Consent
-  to collect is not consent to send, and every transfer confirms its exact
-  destination and contents. You can always stop collection, view or delete
-  local data, export locally, or request deletion of uploaded Premium data,
-  even after Premium expires.</p>
-  <p>This website's demo also runs locally, using only made-up posts and
-  answers. It sends no demo interactions to us and uses no analytics.</p>
+  <h2>What happens to your data?</h2>
+  <h3>When you read</h3>
+  <p>Filtering only needs the first part of a post’s text. unpolar will check
+  it in memory without saving your reading history. Filters and settings
+  will stay on that device, with no iCloud sync. We have no plans for accounts
+  or activity tracking. In R1–R7 the app won’t send us any user data.</p>
+  <h3>If you save examples in R7</h3>
+  <p>Saving will be off by default on each device. If you turn it on and
+  mark a post you dislike, the app will save its text, the text of one
+  randomly chosen earlier post on the same page that it didn’t dim, and the
+  filters active at that moment. This lets the model learn by comparison.</p>
+  <p>You’ll be able to review examples, delete them or preview and export
+  them to a file. Posts can contain personal details and filters can reveal
+  your views. The app can’t protect the exported file. Keep it local.
+  You’ll be able to train your model offline.</p>
+  <h3>If you ask us to train your model in R8</h3>
+  <p>Only this option would send us a file with your examples and filters.
+  You’d see exactly what’s in it and give separate consent before each
+  transfer. Payment alone wouldn’t authorize an upload. We haven’t decided
+  on pricing or how payments would work yet.</p>
+  <p>We plan to process your data separately, without sending it to outside
+  AI services or using it to improve shared models. We’d remove personal
+  details we detect before training, but we might miss some. We’d delete
+  uploads and working files as soon as the run finishes, fails or is
+  cancelled. We’d delete the finished model from the server after download
+  or when a short download window expires.</p>
+  <p>This demo runs in your browser with made-up posts. It sends us none
+  of your choices and uses no analytics.</p>
 </section>
 
 <section id="code" class="card">
   <span class="card-surface"></span>
-  <h2>Code</h2>
-  <p>unpolar is developed in the open on GitHub under Apache-2.0. Current
-  public repositories where code, architecture and measurements live:</p>
-  <ul>
-    <li><a href="https://github.com/bajor/unpolar">unpolar</a>: the Apple
-    app (macOS, iOS, iPadOS), Safari Web Extension, shared contracts and
-    performance harness (active R1 development).</li>
-    <li><a href="https://github.com/bajor/unpolar-inference">unpolar-inference</a>:
-    the on-device decision engine (<code>DecisionKit</code>), versioned model
-    import contract, <code>decisions</code> CLI and Safari handler benchmark
-    (active R1 development).</li>
-    <li><a href="https://github.com/bajor/unpolar-architecture">unpolar-architecture</a>:
-    the live architecture, ADRs, requirements, measurement records and R1/R2
-    delivery plans.</li>
-    <li><a href="https://github.com/bajor/unpolar-performance">unpolar-performance</a>:
-    device limits, optimization progress and performance reports, published at
-    <a href="https://bajor.github.io/unpolar-performance/">bajor.github.io/unpolar-performance</a>.</li>
-    <li><a href="https://github.com/bajor/unpolar-website">unpolar-website</a>:
-    this website.</li>
-  </ul>
-  <p>Planned repositories, not yet created on GitHub:
-  <code>unpolar-sites</code> (site plugins and site documents),
-  <code>unpolar-training</code> (open-source training framework, R2+) and
-  <code>unpolar-premium</code> (closed managed cloud training service, R3+).</p>
+  <h2>What’s open source?</h2>
+  <p>On GitHub you can see how we build the
+  <a href="https://github.com/bajor/unpolar">app and extension</a>,
+  <a href="https://github.com/bajor/unpolar-inference">model engine</a> and
+  <a href="https://github.com/bajor/unpolar-sites">site integrations</a>.
+  We also publish our
+  <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/25-roadmap.md">release plans</a>,
+  <a href="https://github.com/bajor/unpolar-performance">performance measurements</a>
+  and <a href="https://github.com/bajor/unpolar-website">website source</a>.</p>
+  <p>We plan to publish the code for the training tools and any paid service
+  too. Public code lets you check the design. On its own it can’t prove what
+  runs on a server or when data was deleted.</p>
 </section>
 
 <section id="licenses" class="card">
   <span class="card-surface"></span>
   <h2>Licenses</h2>
-  <p>All unpolar application code, inference engine, R2 free opt-in collection,
-  local self-export, custom model import, training framework and documentation
-  are licensed under
-  <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache-2.0</a>. Only
-  the planned optional paid Premium managed cloud training service (R3 or later)
-  and its in-app upload/billing integration will be closed. The app is free and
-  complete without Premium.</p>
-  <p>R1 gratefully builds on the open-source
+  <p>We publish unpolar’s own code and documentation under
+  <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache-2.0</a>.
+  Third-party libraries, models and datasets have their own terms.</p>
+  <p>For R1 we plan to use the open-source
   <a href="https://github.com/rkinas/basal">basal</a> project (Apache-2.0) and
   its <a href="https://huggingface.co/Remek/basal-omni-pico">basal-omni-pico</a>
   model (<a href="https://huggingface.co/Remek/basal-omni-pico-GGUF">GGUF</a>,
   Apache-2.0), which is a fine-tune of
   <a href="https://huggingface.co/Qwen/Qwen3.5-0.8B-Base">Qwen3.5-0.8B-Base</a>
-  (Apache-2.0). pico-t inherits Apache-2.0 and will be published openly.</p>
+  (Apache-2.0). We also plan to publish pico-t, a smaller version for iPhone
+  and iPad, under Apache-2.0.</p>
   <p>The sketches use <a href="https://p5js.org/">p5.js</a> 1.11.13,
   under the
   <a href="https://github.com/processing/p5.js/blob/v1.11.13/license.txt">LGPL-2.1</a>.</p>
