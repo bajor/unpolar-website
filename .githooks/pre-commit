@@ -7,4 +7,10 @@ trap 'rm -rf "$staged"' EXIT
 # dash runs the EXIT trap on exit but not on a signal, so turn signals into exits.
 trap 'exit 130' INT TERM HUP
 git checkout-index --all --prefix="$staged/"
+if [ "$(uname -s 2>/dev/null || true)" = "Darwin" ] && [ -n "${UNPOLAR_LINUX_HOST:-}" ] && [ "${UNPOLAR_LOCAL_ONLY:-0}" != "1" ] && [ -f "$staged/tools/rex-offload" ]; then
+  if git diff --quiet && [ -z "$(git ls-files --others --exclude-standard)" ]; then
+    python3 "$staged/tools/rex-offload" -- make test-local
+    exit $?
+  fi
+fi
 make --no-print-directory -f "$staged/Makefile" test ROOT="$staged"
