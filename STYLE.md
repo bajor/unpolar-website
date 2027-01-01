@@ -6,13 +6,15 @@ the check that enforces each one.
 
 ## Sources
 
-1. **The unpolar architecture**, user requirements of 2026-11-18 UTC:
-   - R1 card P11:
+1. **The unpolar architecture**
+   ([`bajor/unpolar-architecture`](https://github.com/bajor/unpolar-architecture)),
+   user requirements of 2026-11-18 UTC:
+   - R1 card P11 (`docs/r1-delivery/tasks/P11-typography-tokens-and-visual-check.md`):
      at most three base font sizes, from shared tokens, that follow the
      user's text size, with relative CSS units in extension pages. Sizes are
      counted with a maintained parser, never with text search, and a file
      that does not parse fails.
-   - R1 card P12:
+   - R1 card P12 (`docs/r1-delivery/tasks/P12-per-app-visual-review.md`):
      hierarchy through weight and contrast, not colour alone; grouping through
      spacing; saturated colour only for a state or the one primary action;
      borders only where spacing leaves grouping unclear; the squint test.
