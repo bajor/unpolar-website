@@ -2,8 +2,6 @@
 
 The project website of unpolar, served by GitHub Pages at
 <https://unpolar.app/>. This repository holds only the website.
-unpolar's architecture is on GitHub:
-<https://github.com/bajor/unpolar-architecture>.
 
 ## Rules
 
