@@ -50,11 +50,12 @@
     <p>We’re building a free, open-source app and Safari extension for Mac,
     iPhone and iPad. <strong>A model on your device checks each post.</strong>
     The app filters your feed without sending us the posts or your filters.</p>
-    <p class="status"><strong>29 December 2026</strong> · We’re working on the
+    <p class="status"><strong>2 January 2027</strong> · We’re working on the
     first release (R1). The app isn’t on TestFlight or the App Store yet.</p>
   </div>
   <nav aria-label="Sections">
     <a href="#how-it-works">How it works</a>
+    <a href="#ballast">ballast</a>
     <a href="#r2">Plans</a>
     <a href="#privacy">Privacy</a>
     <a href="#code">Code</a>
@@ -66,9 +67,10 @@
   <span class="card-surface"></span>
   <h2>How the first version will work</h2>
   <ol>
-    <li><strong>Choose sites.</strong> We plan to start with X and Instagram
-    in Safari. You’ll give permission to read post text or captions on each
-    site separately. You can turn access off at any time.</li>
+    <li><strong>Choose sites.</strong> We start with X and Instagram in Safari,
+    and you can remove defaults or paste your own declarative site document to
+    add another site. You’ll give permission to read post text or captions on
+    each site separately, and you can turn access off at any time.</li>
     <li><strong>Write your own filter.</strong> Ask a question in English or
     Polish, give two to five possible answers and choose which ones should
     dim a post. You decide how confident the model needs to be. No filters
@@ -82,85 +84,76 @@
   Use [ and ] to adjust the confidence threshold (80% by default).</p>
 </section>
 
+<section id="ballast" class="card">
+  <span class="card-surface"></span>
+  <h2>Powered by ballast</h2>
+  <p>unpolar runs on <strong>ballast</strong> — our independent, open-source
+  local decision inference engine for Apple Silicon (iOS, iPadOS and macOS).</p>
+  <p>Most local AI engines are built for chat apps that generate text with
+  gigabytes of memory to spare. <strong>ballast</strong> focuses on a different
+  problem: running a decision model inside memory-constrained Apple extensions
+  (such as Safari extensions, within a 124 MiB budget) with zero generated
+  tokens — one prefill per item, multiple questions over a shared state, and
+  calibrated option probabilities, with every optimization measured on real
+  hardware.</p>
+  <p>You can use <strong>ballast</strong> in other Apple apps and extensions
+  that need fast, private on-device classification, routing or triage. During
+  R1 it lives in the public
+  <a href="https://github.com/bajor/unpolar-inference">inference repository</a>
+  (Apache-2.0) alongside its
+  <a href="https://bajor.github.io/unpolar-performance/">measured limits and benchmarks</a>.</p>
+</section>
+
 <section id="r2" class="card">
   <span class="card-surface"></span>
   <h2>What we’re planning after the first release</h2>
-  <p>We plan to keep every feature in R1–R7 free. The order and scope
-  of these releases may change.</p>
+  <p><strong>unpolar and ballast are 100% free and open source (Apache-2.0).</strong>
+  There are no paid tiers, no subscriptions and no user-data collection. We plan
+  three releases focused on Apple Safari (iOS, iPadOS and macOS):</p>
   <ul>
-    <li><strong>R2 and R3 · Faster filtering.</strong> In R2 we plan to use
-    our own engine, the software that runs models on your device. In R3
-    we’ll focus on improving speed on Mac and iPad.</li>
-    <li><strong>R4 · More browsers.</strong> We plan to support Chrome and
-    Firefox on Windows 11, Macs with Apple silicon and Linux. We also want
-    to support Firefox on Android, which may come later.</li>
-    <li><strong>R5 · Your own models and more sites.</strong> We want you to
-    be able to add support for new sites and import your own model. The app
-    will check that it fits your device and can answer filter questions.</li>
-    <li><strong>R6 · Improving models in public.</strong> We plan to train
-    models on public datasets and publish the results along with instructions
-    for repeating the training.</li>
-    <li><strong>R7 · A model tailored to you.</strong> You’ll be able to save
-    examples and use them to train a personal model on your own computer,
-    outside the app. We’ll provide free, open-source tools for this.</li>
+    <li><strong>R1 · Local filtering in Safari.</strong> Filtering on Mac,
+    iPhone and iPad with bundled X and Instagram support, removable defaults,
+    and user-imported site documents.</li>
+    <li><strong>R2 · Performance research.</strong> Reports and measurements
+    only (no product code changes): profiling where every millisecond and
+    mebibyte goes on iPad and Mac, reviewing open-source inference techniques,
+    and ranking the highest-impact optimizations for ballast.</li>
+    <li><strong>R3 · Measured optimizations and custom models.</strong>
+    Deciding based on R2 measurements whether to build a Rust core for ballast
+    or optimize <code>llama.cpp</code> with upstreamable patches, shipping
+    measured optimizations on Apple hardware, and adding support for importing
+    your own compatible dense models.</li>
   </ul>
-  <h3>What will cost money?</h3>
-  <p>In R8 there will be a paid Premium option for people who prefer to have us
-  train their model. You’ll pay once per run on our servers, with no
-  subscription. We’ll use the same public tools. <strong>Filtering and training
-  your own model will always be free.</strong></p>
 </section>
 
 <section id="privacy" class="card">
   <span class="card-surface"></span>
   <h2>What happens to your data?</h2>
-  <h3>When you read</h3>
-  <p>Filtering only needs the first part of a post’s text. unpolar will check
-  it in memory without saving your reading history. Filters and settings
-  will stay on that device, with no iCloud sync. We have no plans for accounts
-  or activity tracking. In R1–R7 the app won’t send us any user data.
-  The only exception will be the paid Premium option in R8: if
-  you don’t want to train the model yourself and knowingly send us data for
-  training, we’ll receive it. We won’t retain it: we’ll delete it after
-  training.</p>
-  <h3>If you save examples in R7</h3>
-  <p>Saving will be off by default on each device. If you turn it on and
-  mark a post you dislike, the app will save its text, the text of one
-  randomly chosen earlier post on the same page that it didn’t dim, and the
-  filters active at that moment. This lets the model learn by comparison.</p>
-  <p>You’ll be able to review examples, delete them or preview and export
-  them to a file. Posts can contain personal details and filters can reveal
-  your views. The app can’t protect the exported file. Keep it local.
-  You’ll be able to train your model offline.</p>
-  <h3>If you ask us to train your model in R8</h3>
-  <p>Only this option will send us a file with your examples and filters.
-  You’ll see exactly what’s in it and give separate consent before each
-  transfer. Payment alone won’t authorize an upload. We haven’t decided
-  on pricing or how payments will work yet.</p>
-  <p>We’ll process your data separately, without sending it to outside
-  AI services or using it to improve shared models. We’ll remove personal
-  details we detect before training, but we might miss some. We’ll delete
-  uploads and working files as soon as the run finishes, fails or is
-  cancelled. We’ll delete the finished model from the server after download
-  or when a short download window expires.</p>
+  <p>Filtering only needs the first part of a post’s text. unpolar checks it
+  in memory on your device without saving your reading history. Your filters,
+  imported site documents and settings stay on that device, with no iCloud
+  sync.</p>
+  <p><strong>unpolar has no accounts, no analytics, no telemetry and no
+  server-side model training.</strong> The app never sends us your posts,
+  filters or usage data in any release.</p>
 </section>
 
 <section id="code" class="card">
   <span class="card-surface"></span>
   <h2>What’s open source?</h2>
-  <p>Our code repositories on GitHub are public:</p>
+  <p>Our repositories on GitHub are public under Apache-2.0:</p>
   <ul>
     <li><a href="https://github.com/bajor/unpolar">App and extension</a>: the iPhone, iPad and Mac
     app and the Safari extension.</li>
-    <li><a href="https://github.com/bajor/unpolar-inference">Model engine</a>: the code that runs
-    models on your device.</li>
+    <li><a href="https://github.com/bajor/unpolar-inference">ballast (inference engine)</a>:
+    the independent decision-inference engine that runs models on Apple devices
+    (currently hosted as <code>unpolar-inference</code> during R1).</li>
     <li><a href="https://github.com/bajor/unpolar-sites">Site integrations</a>: how unpolar finds
-    posts on each website.</li>
+    posts on each website and validates imported site documents.</li>
+    <li><a href="https://bajor.github.io/unpolar-performance/">Performance and limits</a>:
+    measured latency, memory headroom and optimization progress on real Apple
+    hardware.</li>
   </ul>
-  <p>We plan to publish the code for the tools you can use to train your
-  own model. We haven’t decided whether to publish the code for the paid
-  service. Source code alone can’t prove what runs on a server or when
-  data was deleted.</p>
 </section>
 
 <section id="licenses" class="card">
