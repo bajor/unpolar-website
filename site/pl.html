@@ -56,7 +56,7 @@
   </div>
   <nav aria-label="Sekcje">
     <a href="#how-it-works">Jak to działa</a>
-    <a href="#ballast">ballast</a>
+    <a href="#plimsoll">plimsoll</a>
     <a href="#r2">Plany</a>
     <a href="#privacy">Prywatność</a>
     <a href="#code">Kod</a>
@@ -86,20 +86,21 @@
   [ i ] zmienisz próg pewności (domyślnie 80%).</p>
 </section>
 
-<section id="ballast" class="card">
+<section id="plimsoll" class="card">
   <span class="card-surface"></span>
-  <h2>Napędzany przez ballast</h2>
-  <p>Pod spodem unpolar korzysta z <strong>ballast</strong> — naszego
+  <h2>Napędzany przez plimsoll</h2>
+  <p>Pod spodem unpolar korzysta z <strong>plimsoll</strong> — naszego
   niezależnego, otwartego silnika lokalnej inferencji decyzyjnej dla Apple
-  Silicon (iOS, iPadOS i macOS).</p>
+  Silicon (iOS, iPadOS i macOS), nazwanego od linii Plimsolla wyznaczającej
+  twardy limit załadunku poniżej ściany <code>Jetsam</code>.</p>
   <p>Większość lokalnych silników AI powstaje pod czaty, które generują tekst
-  i mają do dyspozycji gigabajty pamięci. <strong>ballast</strong> rozwiązuje
+  i mają do dyspozycji gigabajty pamięci. <strong>plimsoll</strong> rozwiązuje
   inny problem: uruchamia model decyzyjny wewnątrz rozszerzeń Apple z ostrym
   limitem pamięci (takich jak rozszerzenia Safari w budżecie 124 MiB), bez
   generowania ani jednego tokenu — jeden prefill na element, wiele pytań ze
   wspólnego stanu i skalibrowane prawdopodobieństwa opcji, z każdą
   optymalizacją zmierzoną na fizycznym sprzęcie.</p>
-  <p><strong>ballast</strong> powstaje jako osobny element, którego można użyć
+  <p><strong>plimsoll</strong> powstaje jako osobny element, którego można użyć
   także w innych aplikacjach i rozszerzeniach Apple potrzebujących szybkiej,
   lokalnej klasyfikacji, routingu albo triage’u. W trakcie R1 jego kod żyje
   w publicznym
@@ -111,7 +112,7 @@
 <section id="r2" class="card">
   <span class="card-surface"></span>
   <h2>Co planujemy po pierwszej wersji</h2>
-  <p><strong>unpolar i ballast są w 100% bezpłatne i otwarte (Apache-2.0).</strong>
+  <p><strong>unpolar i plimsoll są w 100% bezpłatne i otwarte (Apache-2.0).</strong>
   Nie planujemy wersji płatnych, abonamentów ani zbierania danych użytkowników.
   Plan obejmuje trzy wydania skupione wyłącznie na Safari i urządzeniach Apple
   (iOS, iPadOS, macOS):</p>
@@ -122,9 +123,9 @@
     <li><strong>R2 · Research wydajności.</strong> Same raporty i pomiary (bez
     zmian w kodzie aplikacji): sprawdzenie, gdzie idzie każda milisekunda
     i mebibajt na iPadzie i Macu, przegląd technik z otwartych silników
-    inferencji oraz ranking optymalizacji dla ballast.</li>
+    inferencji oraz ranking optymalizacji dla plimsoll.</li>
     <li><strong>R3 · Zmierzone optymalizacje i własne modele.</strong> Decyzja
-    oparta na pomiarach z R2, czy budować rdzeń ballast w Ruście, czy
+    oparta na pomiarach z R2, czy budować rdzeń plimsoll w Ruście, czy
     optymalizować <code>llama.cpp</code> łatkami gotowymi do upstreamu,
     wdrożenie zmierzonych optymalizacji na sprzęcie Apple oraz obsługa importu
     własnych kompatybilnych modeli gęstych.</li>
@@ -150,7 +151,7 @@
   <ul>
     <li><a href="https://github.com/bajor/unpolar">Aplikacja i rozszerzenie</a>: aplikacja na
     iPhone’a, iPada i Maca oraz rozszerzenie Safari.</li>
-    <li><a href="https://github.com/bajor/unpolar-inference">ballast (silnik inferencji)</a>:
+    <li><a href="https://github.com/bajor/unpolar-inference">plimsoll (silnik inferencji)</a>:
     niezależny silnik inferencji decyzyjnej dla urządzeń Apple (w trakcie R1
     udostępniany w repozytorium <code>unpolar-inference</code>).</li>
     <li><a href="https://github.com/bajor/unpolar-sites">Obsługa stron</a>: jak unpolar znajduje

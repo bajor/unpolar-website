@@ -55,7 +55,7 @@
   </div>
   <nav aria-label="Sections">
     <a href="#how-it-works">How it works</a>
-    <a href="#ballast">ballast</a>
+    <a href="#plimsoll">plimsoll</a>
     <a href="#r2">Plans</a>
     <a href="#privacy">Privacy</a>
     <a href="#code">Code</a>
@@ -84,19 +84,21 @@
   Use [ and ] to adjust the confidence threshold (80% by default).</p>
 </section>
 
-<section id="ballast" class="card">
+<section id="plimsoll" class="card">
   <span class="card-surface"></span>
-  <h2>Powered by ballast</h2>
-  <p>unpolar runs on <strong>ballast</strong> — our independent, open-source
-  local decision inference engine for Apple Silicon (iOS, iPadOS and macOS).</p>
+  <h2>Powered by plimsoll</h2>
+  <p>unpolar runs on <strong>plimsoll</strong> — our independent, open-source
+  local decision inference engine for Apple Silicon (iOS, iPadOS and macOS),
+  named after the Plimsoll load line that keeps a hull safely below the
+  <code>Jetsam</code> ceiling.</p>
   <p>Most local AI engines are built for chat apps that generate text with
-  gigabytes of memory to spare. <strong>ballast</strong> focuses on a different
+  gigabytes of memory to spare. <strong>plimsoll</strong> focuses on a different
   problem: running a decision model inside memory-constrained Apple extensions
   (such as Safari extensions, within a 124 MiB budget) with zero generated
   tokens — one prefill per item, multiple questions over a shared state, and
   calibrated option probabilities, with every optimization measured on real
   hardware.</p>
-  <p>You can use <strong>ballast</strong> in other Apple apps and extensions
+  <p>You can use <strong>plimsoll</strong> in other Apple apps and extensions
   that need fast, private on-device classification, routing or triage. During
   R1 it lives in the public
   <a href="https://github.com/bajor/unpolar-inference">inference repository</a>
@@ -107,7 +109,7 @@
 <section id="r2" class="card">
   <span class="card-surface"></span>
   <h2>What we’re planning after the first release</h2>
-  <p><strong>unpolar and ballast are 100% free and open source (Apache-2.0).</strong>
+  <p><strong>unpolar and plimsoll are 100% free and open source (Apache-2.0).</strong>
   There are no paid tiers, no subscriptions and no user-data collection. We plan
   three releases focused on Apple Safari (iOS, iPadOS and macOS):</p>
   <ul>
@@ -117,9 +119,9 @@
     <li><strong>R2 · Performance research.</strong> Reports and measurements
     only (no product code changes): profiling where every millisecond and
     mebibyte goes on iPad and Mac, reviewing open-source inference techniques,
-    and ranking the highest-impact optimizations for ballast.</li>
+    and ranking the highest-impact optimizations for plimsoll.</li>
     <li><strong>R3 · Measured optimizations and custom models.</strong>
-    Deciding based on R2 measurements whether to build a Rust core for ballast
+    Deciding based on R2 measurements whether to build a Rust core for plimsoll
     or optimize <code>llama.cpp</code> with upstreamable patches, shipping
     measured optimizations on Apple hardware, and adding support for importing
     your own compatible dense models.</li>
@@ -145,7 +147,7 @@
   <ul>
     <li><a href="https://github.com/bajor/unpolar">App and extension</a>: the iPhone, iPad and Mac
     app and the Safari extension.</li>
-    <li><a href="https://github.com/bajor/unpolar-inference">ballast (inference engine)</a>:
+    <li><a href="https://github.com/bajor/unpolar-inference">plimsoll (inference engine)</a>:
     the independent decision-inference engine that runs models on Apple devices
     (currently hosted as <code>unpolar-inference</code> during R1).</li>
     <li><a href="https://github.com/bajor/unpolar-sites">Site integrations</a>: how unpolar finds
